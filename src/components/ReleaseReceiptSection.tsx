@@ -1,216 +1,221 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   Check,
-  ChevronDown,
+  Code2,
   Coffee,
   Copy,
-  Download,
+  EyeOff,
+  Gift,
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
+import type { LocaleCode } from '../i18n/config';
+import { getLocalizedPath } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
-import { getLocalizedPath, type LocaleCode } from '../i18n/config';
 import { FALLBACK_RELEASE, SITE_BRAND, formatBytes, type ReleaseInfo } from '../lib/constants';
 import { trackEvent } from '../lib/analytics';
+import { AppleGlyph } from './Navbar';
 
 interface ReleaseReceiptSectionProps {
   locale: LocaleCode;
   t: SiteTranslations['receipt'];
+  privacyPillars: SiteTranslations['privacyPage']['pillars'];
+  privacyLinkLabel: string;
 }
 
-export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ locale, t }) => {
+const PILLAR_ICONS = [
+  { icon: Gift, color: 'var(--vivid-pink)' },
+  { icon: EyeOff, color: 'var(--vivid-blue)' },
+  { icon: Code2, color: 'var(--vivid-violet)' },
+  { icon: ShieldCheck, color: 'var(--vivid-green)' },
+] as const;
+
+export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({
+  locale,
+  t,
+  privacyPillars,
+  privacyLinkLabel,
+}) => {
   const [release, setRelease] = useState<ReleaseInfo>(FALLBACK_RELEASE);
-  const [copiedBrew, setCopiedBrew] = useState(false);
-  const [copiedGk, setCopiedGk] = useState(false);
-  const [gkOpen, setGkOpen] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'brew' | 'gk' | null>(null);
+  const [showGatekeeper, setShowGatekeeper] = useState(false);
 
   useEffect(() => {
     fetch('/api/release')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((r) => (r.ok ? r.json() : null))
       .then((data: ReleaseInfo | null) => {
         if (data?.tagName) setRelease(data);
       })
       .catch(() => {});
   }, []);
 
-  const copyText = async (text: string, which: 'brew' | 'gk') => {
+  const copyCmd = async (key: 'brew' | 'gk', cmd: string) => {
     try {
-      await navigator.clipboard.writeText(text);
-      if (which === 'brew') {
-        setCopiedBrew(true);
-        trackEvent('brew_command_copied', { surface: 'receipt', locale });
-        setTimeout(() => setCopiedBrew(false), 1800);
-      } else {
-        setCopiedGk(true);
-        trackEvent('gatekeeper_command_copied', { surface: 'receipt', locale });
-        setTimeout(() => setCopiedGk(false), 1800);
-      }
+      await navigator.clipboard.writeText(cmd);
+      setCopiedKey(key);
+      trackEvent(
+        key === 'brew' ? 'brew_command_copied' : 'gatekeeper_command_copied',
+        { surface: 'home_trust_card', locale }
+      );
+      setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // ignore
     }
   };
 
   return (
-    <section id="download" className="ld-plan-bg py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
-      <div className="max-w-[900px] mx-auto text-center mb-12">
-        <h2 className="ld-h2 text-[var(--ink)]">
-          {t.h2Line1}
-          <br />
-          <span className="serif text-[var(--accent)]">{t.h2Line2}</span>
+    <section id="privacy" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+      <div className="max-w-2xl">
+        <h2 className="max-w-[22ch] text-[2rem]/[1.12] sm:text-[3rem]/[1.06] display tracking-[-0.042em] text-balance text-ink">
+          {t.h2Line1}{' '}
+          {t.h2Line1.trim().endsWith('.') && t.h2Line2.length > 0
+            ? t.h2Line2.charAt(0).toLocaleUpperCase() + t.h2Line2.slice(1)
+            : t.h2Line2}
         </h2>
+        <p className="mt-3 text-[1.0625rem]/7 text-ink-secondary">{t.summary}</p>
       </div>
 
-      {/* Serrated Glassmorphic Release Receipt (Graphyn #plan 1-1) */}
-      <div className="ld-rcpt ld-print">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/brand/app-icon-128.webp"
-              alt="SideClick"
-              width={40}
-              height={40}
-              className="rounded-xl shadow-md"
-            />
-            <div className="text-left">
-              <p className="text-[18px] font-semibold tracking-tight text-[var(--ink)] leading-tight">
-                SideClick
-              </p>
-              <p className="mono text-[10px] tracking-[0.14em] uppercase text-[var(--t3)]">
-                {t.eyebrow}
-              </p>
-            </div>
-          </div>
-
-          <span className="ld-rt shrink-0 text-[11px]">{t.stamp}</span>
-        </div>
-
-        <p className="mt-5 text-[14px] leading-relaxed text-[var(--t2)] text-left">{t.summary}</p>
-
-        <div className="ld-perf" aria-hidden="true" />
-
-        {/* Monospace Receipt Rows */}
-        <dl className="space-y-3 text-left mono text-[12px]">
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[var(--t3)]">{t.rows.version}</dt>
-            <dd className="font-semibold text-[var(--ink)]">{release.tagName}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[var(--t3)]">{t.rows.platform}</dt>
-            <dd className="font-semibold text-[var(--ink)]">{t.rows.platformValue}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[var(--t3)]">{t.rows.installer}</dt>
-            <dd className="font-semibold text-[var(--ink)]">
-              {formatBytes(release.dmgSizeBytes)} DMG + SHA-256
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[var(--t3)]">{t.rows.telemetry}</dt>
-            <dd className="font-semibold text-[var(--okt)]">{t.rows.telemetryValue}</dd>
-          </div>
-        </dl>
-
-        <div className="ld-perf" aria-hidden="true" />
-
-        {/* 3 Guarantee Rows */}
-        <ul className="space-y-2.5 text-left mb-6">
-          {t.guarantees.map((item) => (
-            <li key={item} className="flex items-start gap-2.5 text-[13px] leading-snug text-[var(--t2)]">
-              <ShieldCheck className="w-4 h-4 text-[var(--okt)] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Actions */}
-        <div className="flex flex-col gap-2.5">
-          <a
-            href="/api/download"
-            data-track-download="receipt"
-            className="ld-btn-primary h-12 w-full text-[15px]"
-          >
-            <Download className="w-4 h-4" aria-hidden="true" />
-            <span>
-              {t.downloadBtn} ({release.tagName})
-            </span>
-          </a>
-
-          <button
-            type="button"
-            onClick={() => copyText(SITE_BRAND.brewInstallCmd, 'brew')}
-            className="ld-btn-secondary h-11 w-full text-[13px]"
-          >
-            {copiedBrew ? (
-              <Check className="w-4 h-4 text-[var(--okt)]" aria-hidden="true" />
-            ) : (
-              <Terminal className="w-4 h-4" aria-hidden="true" />
-            )}
-            <span>{copiedBrew ? t.copied : t.brewBtn}</span>
-          </button>
-        </div>
-
-        {/* Collapsible Gatekeeper Snippet */}
-        <div className="mt-4 pt-3 border-t border-[var(--line)] text-left">
-          <button
-            type="button"
-            onClick={() => {
-              const next = !gkOpen;
-              setGkOpen(next);
-              trackEvent('gatekeeper_toggled', { open: next, surface: 'receipt', locale });
-            }}
-            className="w-full flex items-center justify-between text-xs font-medium text-[var(--t2)] hover:text-[var(--ink)] py-1"
-            aria-expanded={gkOpen}
-          >
-            <span>{t.gatekeeperToggle}</span>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${gkOpen ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-          {gkOpen && (
-            <div className="mt-2 rounded-xl bg-[var(--slot)] border border-[var(--line)] p-3 ld-swapin">
-              <p className="text-[11px] text-[var(--t2)] mb-2">{t.gatekeeperNote}</p>
-              <div className="flex items-center justify-between gap-2 bg-[var(--card)] rounded-lg px-2.5 py-2 border border-[var(--line)]">
-                <code className="mono text-[10px] text-[var(--ink)] break-all">
-                  {SITE_BRAND.gatekeeperCmd}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => copyText(SITE_BRAND.gatekeeperCmd, 'gk')}
-                  className="p-1.5 rounded-md hover:bg-[var(--b2)] shrink-0"
-                  aria-label="Copy Gatekeeper command"
-                >
-                  {copiedGk ? (
-                    <Check className="w-3.5 h-3.5 text-[var(--okt)]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-[var(--t2)]" />
-                  )}
-                </button>
+      {/* Exact Clove 4-Column Trust Grid with Focus-Dimming .stack/.lift & Spring .mark Icons */}
+      <div className="stack mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+        {privacyPillars.map((pillar, idx) => {
+          const meta = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+          const IconComp = meta.icon;
+          return (
+            <div
+              key={pillar.title}
+              className="lift panel rounded-panel p-5 sm:p-6 flex flex-col gap-3.5"
+            >
+              <span className="mark w-fit" style={{ color: meta.color }}>
+                <IconComp className="w-6 h-6" strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-[1rem]/6 font-semibold tracking-[-0.015em] text-ink">
+                  {pillar.title}
+                </h3>
+                <p className="mt-1.5 text-[0.875rem]/5 text-ink-secondary">{pillar.desc}</p>
               </div>
             </div>
-          )}
+          );
+        })}
+      </div>
+
+      {/* Clove Dotted-Underline Link to Full Permissions Breakdown */}
+      <div className="mt-5">
+        <a href={getLocalizedPath(locale, 'privacy')} className="clove-link text-[0.9375rem]">
+          {privacyLinkLabel}
+        </a>
+      </div>
+
+      {/* Clove Horizontal Companion-Style Live Release & Install Card */}
+      <div className="mt-8 panel rounded-panel p-6 sm:p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] gap-6 items-center">
+          <img
+            src="/brand/app-icon-256.webp"
+            alt="SideClick"
+            width={60}
+            height={60}
+            className="w-[60px] h-[60px] rounded-[15px] shadow-card shrink-0"
+          />
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <h3 className="text-[1.25rem]/7 font-semibold tracking-[-0.02em] text-ink">
+                {release.dmgName}
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-surface-muted mono text-[11px] font-medium text-ink-secondary">
+                {release.tagName} · {formatBytes(release.dmgSizeBytes)}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[color-mix(in_oklch,var(--vivid-green)_14%,transparent)] text-[var(--vivid-green)] mono text-[11px] font-medium">
+                {t.stamp}
+              </span>
+            </div>
+
+            <p className="text-[0.9375rem]/6 text-ink-secondary">
+              {t.rows.platformValue} · {t.rows.telemetry}: {t.rows.telemetryValue}
+            </p>
+
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.8125rem] text-ink-secondary">
+              {t.guarantees.map((g) => (
+                <li key={g} className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-[var(--vivid-green)] shrink-0" aria-hidden="true" />
+                  <span>{g}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="/api/download"
+              data-track-download="trust_card"
+              className="btn-solid h-11 rounded-[12px] px-5 text-[0.9375rem]"
+            >
+              <AppleGlyph className="w-4 h-4 -mt-0.5" />
+              <span>{t.downloadBtn}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => copyCmd('brew', SITE_BRAND.brewInstallCmd)}
+              className="btn-panel h-11 rounded-[12px] px-4 text-[0.875rem]"
+            >
+              {copiedKey === 'brew' ? (
+                <Check className="w-4 h-4 text-[var(--vivid-green)]" aria-hidden="true" />
+              ) : (
+                <Terminal className="w-4 h-4 text-ink-secondary" aria-hidden="true" />
+              )}
+              <span>{copiedKey === 'brew' ? t.copied : t.brewBtn}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <a
-            href={getLocalizedPath(locale, 'download')}
-            className="inline-flex items-center gap-1 font-medium text-[var(--lavt)] hover:underline"
+        {/* Footer links inside card: Gatekeeper toggle + Full download guide + Coffee */}
+        <div className="mt-5 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
+          <button
+            type="button"
+            onClick={() => setShowGatekeeper((s) => !s)}
+            className="text-ink-secondary hover:text-ink font-medium transition-colors"
           >
-            <span>{t.seeDownload}</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href={SITE_BRAND.coffeeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track-outbound="buymeacoffee"
-            className="inline-flex items-center gap-1.5 text-[var(--t2)] hover:text-[var(--ink)]"
-          >
-            <Coffee className="w-3.5 h-3.5 text-[#f5b841]" aria-hidden="true" />
-            <span>{t.coffeeLink}</span>
-          </a>
+            {t.gatekeeperToggle} {showGatekeeper ? '↑' : '↓'}
+          </button>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <a href={getLocalizedPath(locale, 'download')} className="clove-link">
+              {t.seeDownload}
+            </a>
+            <a
+              href={SITE_BRAND.coffeeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track-outbound="buymeacoffee"
+              className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-ink transition-colors"
+            >
+              <Coffee className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.coffeeLink}</span>
+            </a>
+          </div>
         </div>
+
+        {showGatekeeper && (
+          <div className="mt-4 rounded-[14px] bg-surface-muted p-4 border border-hairline">
+            <p className="text-xs text-ink-secondary mb-2.5">{t.gatekeeperNote}</p>
+            <div className="flex items-center justify-between gap-2 rounded-[10px] bg-surface px-3.5 py-2.5 border border-hairline">
+              <code className="mono text-xs text-ink break-all">{SITE_BRAND.gatekeeperCmd}</code>
+              <button
+                type="button"
+                onClick={() => copyCmd('gk', SITE_BRAND.gatekeeperCmd)}
+                className="p-1.5 rounded-lg hover:bg-surface-muted shrink-0"
+                aria-label="Copy Gatekeeper command"
+              >
+                {copiedKey === 'gk' ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--vivid-green)]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-ink-secondary" />
+                )}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

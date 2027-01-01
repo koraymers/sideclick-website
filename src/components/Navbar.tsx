@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Download, Globe, Menu, Moon, Sun, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import {
-  LOCALE_COOKIE_NAME,
-  SUPPORTED_LOCALES,
   getLocalizedPath,
   type LocaleCode,
   type SiteRoute,
@@ -16,63 +14,68 @@ interface NavbarProps {
   t: SiteTranslations['nav'];
 }
 
+export const AppleGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.87-1.01 2.98 1.08.08 2.17-.54 2.83-1.35Z" />
+  </svg>
+);
+
 export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [langOpen, setLangOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains('ld-th-dark');
-    setTheme(isDark ? 'dark' : 'light');
+    setIsDark(document.documentElement.classList.contains('dark'));
 
-    const handleExternal = (ev: Event) => {
+    const onThemeChange = (ev: Event) => {
       const detail = (ev as CustomEvent<'light' | 'dark'>).detail;
-      if (detail === 'light' || detail === 'dark') {
-        setTheme(detail);
+      if (detail === 'dark' || detail === 'light') {
+        setIsDark(detail === 'dark');
+      } else {
+        setIsDark(document.documentElement.classList.contains('dark'));
       }
     };
-    window.addEventListener('sideclick-theme-change', handleExternal);
-    return () => window.removeEventListener('sideclick-theme-change', handleExternal);
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
 
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
-        setLangOpen(false);
-      }
+    window.addEventListener('sideclick-theme-change', onThemeChange);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('sideclick-theme-change', onThemeChange);
+      document.removeEventListener('keydown', onKey);
     };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
   const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    document.documentElement.classList.remove('ld-th-light', 'ld-th-dark');
-    document.documentElement.classList.add(next === 'dark' ? 'ld-th-dark' : 'ld-th-light');
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', next === 'dark' ? '#111216' : '#fbfbfa');
-    try {
-      localStorage.setItem('sideclick-theme', next);
-    } catch {
-      // ignore storage failure
-    }
-    window.dispatchEvent(new CustomEvent('sideclick-theme-change', { detail: next }));
-    trackEvent('theme_toggled', { from: theme, to: next, locale });
-  };
+    const next = isDark ? 'light' : 'dark';
+    const applyDom = () => {
+      setIsDark(next === 'dark');
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.themeMode = next;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', next === 'dark' ? '#121216' : '#f7f7f9');
+      try {
+        localStorage.setItem('sideclick-theme', next);
+      } catch {
+        // ignore
+      }
+      window.dispatchEvent(new CustomEvent('sideclick-theme-change', { detail: next }));
+    };
 
-  const selectLanguage = (code: LocaleCode) => {
-    document.cookie = `${LOCALE_COOKIE_NAME}=${encodeURIComponent(code)}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    trackEvent('locale_switched', { from: locale, to: code, route, placement: 'navbar' }, { sendBeacon: true });
-    setLangOpen(false);
-    setMobileOpen(false);
-    window.location.href = getLocalizedPath(code, route);
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => void;
+    };
+    if (docWithVT.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      docWithVT.startViewTransition(applyDom);
+    } else {
+      applyDom();
+    }
+    trackEvent('theme_toggled', { from: isDark ? 'dark' : 'light', to: next, locale });
   };
 
   const homePath = getLocalizedPath(locale, '');
-  const currentLang = SUPPORTED_LOCALES.find((l) => l.code === locale) ?? SUPPORTED_LOCALES[0];
 
   const navItems: Array<{ href: string; label: string; active: boolean }> = [
     { href: route === '' ? '#suite' : `${homePath}#suite`, label: t.howItWorks, active: false },
@@ -83,114 +86,69 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
   ];
 
   return (
-    <header className="ld-nav-wrap">
-      <nav className="ld-glass ld-nav" aria-label="Primary navigation">
+    <header className="sc-nav-wrap">
+      {/* SideClick Floating Frosted-Glass Pill Menubar */}
+      <nav className="sc-nav-pill" aria-label="Primary navigation">
+        {/* App Icon Only (no "SideClick" text next to icon) */}
         <a
           href={homePath}
-          className="flex items-center gap-2 mr-auto shrink-0 rounded-full focus-visible:outline-2"
           aria-label="SideClick"
+          className="flex items-center mr-auto shrink-0 rounded-full transition-transform hover:scale-[1.04] active:scale-[0.96]"
         >
           <img
-            src="/brand/wordmark-light.webp"
+            src="/brand/app-icon-128.webp"
             alt="SideClick"
-            width={112}
-            height={28}
-            className="sc-wordmark-light h-7 w-auto"
-          />
-          <img
-            src="/brand/wordmark-dark.webp"
-            alt="SideClick"
-            width={112}
-            height={28}
-            className="sc-wordmark-dark h-7 w-auto"
+            width={36}
+            height={36}
+            className="w-9 h-9 rounded-[10px] shadow-card"
           />
         </a>
 
+        {/* Desktop Nav Links */}
         <div className="hidden md:flex items-center gap-0.5">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="ld-nav-link"
+              className="sc-nav-link"
               data-active={item.active ? 'true' : undefined}
+              aria-current={item.active ? 'page' : undefined}
             >
               {item.label}
             </a>
           ))}
         </div>
 
+        {/* Right Controls: Theme Toggle + Download Pill (Language selector moved to Footer) */}
         <div className="flex items-center gap-1.5 ml-1">
-          {/* Language Switcher */}
-          <div className="relative hidden sm:block" ref={langRef}>
-            <button
-              type="button"
-              onClick={() => setLangOpen((o) => !o)}
-              className="h-9 px-2.5 rounded-full flex items-center gap-1 text-xs font-medium text-[var(--t2)] hover:text-[var(--ink)] hover:bg-[var(--b2)] transition-colors"
-              aria-expanded={langOpen}
-              aria-label={t.languageLabel}
-            >
-              <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="mono uppercase text-[11px]">{locale === 'zh-hans' ? 'ZH' : locale}</span>
-              <ChevronDown className="w-3 h-3 opacity-70" aria-hidden="true" />
-            </button>
-            {langOpen && (
-              <div
-                className="ld-card absolute right-0 top-12 w-44 rounded-2xl p-1.5 z-50"
-                role="menu"
-                aria-label={t.languageLabel}
-              >
-                {SUPPORTED_LOCALES.map((loc) => (
-                  <button
-                    key={loc.code}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => selectLanguage(loc.code)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-sm flex items-center justify-between transition-colors ${
-                      loc.code === locale
-                        ? 'bg-[var(--lavw)] text-[var(--lavt)] font-semibold'
-                        : 'text-[var(--ink)] hover:bg-[var(--b2)]'
-                    }`}
-                  >
-                    <span>{loc.nativeName}</span>
-                    <span className="mono text-[10px] uppercase opacity-60">
-                      {loc.code === 'zh-hans' ? 'zh' : loc.code}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--t2)] hover:text-[var(--ink)] hover:bg-[var(--b2)] transition-colors"
-            aria-label={theme === 'light' ? t.switchToDark : t.switchToLight}
-            title={theme === 'light' ? t.switchToDark : t.switchToLight}
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors"
+            aria-label={isDark ? t.switchToLight : t.switchToDark}
+            title={isDark ? t.switchToLight : t.switchToDark}
           >
-            {theme === 'light' ? (
-              <Moon className="w-4 h-4" aria-hidden="true" />
-            ) : (
+            {isDark ? (
               <Sun className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
             )}
           </button>
 
-          {/* Primary Auto-Download CTA */}
           <a
             href="/api/download"
             data-track-download="navbar"
-            className="ld-btn-primary h-10 px-4 text-sm"
+            className="btn-solid h-10 rounded-full px-4 text-sm"
           >
-            <Download className="w-3.5 h-3.5 hidden sm:block" aria-hidden="true" />
+            <AppleGlyph className="w-3.5 h-3.5 -mt-0.5" />
             <span>{t.downloadCta}</span>
           </a>
 
-          {/* Mobile Drawer Trigger */}
+          {/* Mobile Menu Trigger */}
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-[var(--ink)] hover:bg-[var(--b2)] transition-colors"
+            className="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center text-ink hover:bg-surface-muted transition-colors"
             aria-label={mobileOpen ? t.closeMenu : t.openMenu}
             aria-expanded={mobileOpen}
           >
@@ -199,48 +157,28 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
         </div>
       </nav>
 
-      {/* Mobile Dropdown Drawer */}
+      {/* Mobile Dropdown Drawer (no language selector — languages live in Footer) */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-x-4 top-[82px] ld-card rounded-3xl p-4 z-50 ld-swapin"
-          style={{ pointerEvents: 'auto' }}
+          className="pointer-events-auto md:hidden fixed inset-x-4 top-[78px] panel rounded-card p-3 shadow-float z-50"
+          role="dialog"
+          aria-label="Mobile navigation"
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`px-4 py-3 rounded-2xl text-base font-medium transition-colors ${
+                className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
                   item.active
-                    ? 'bg-[var(--lavw)] text-[var(--lavt)]'
-                    : 'text-[var(--ink)] hover:bg-[var(--b2)]'
+                    ? 'bg-solid text-on-solid'
+                    : 'text-ink hover:bg-surface-muted'
                 }`}
               >
                 {item.label}
               </a>
             ))}
-          </div>
-          <div className="mt-3 pt-3 border-t border-[var(--line)]">
-            <p className="mono text-[11px] uppercase tracking-wider text-[var(--t3)] px-2 mb-2">
-              {t.languageLabel} — {currentLang.nativeName}
-            </p>
-            <div className="grid grid-cols-2 gap-1.5">
-              {SUPPORTED_LOCALES.map((loc) => (
-                <button
-                  key={loc.code}
-                  type="button"
-                  onClick={() => selectLanguage(loc.code)}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors ${
-                    loc.code === locale
-                      ? 'bg-[var(--lavw)] text-[var(--lavt)] font-semibold'
-                      : 'bg-[var(--b2)] text-[var(--b2t)]'
-                  }`}
-                >
-                  {loc.nativeName}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       )}

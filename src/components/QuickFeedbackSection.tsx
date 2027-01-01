@@ -99,195 +99,199 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
   const categories: CategoryKey[] = ['bug', 'feature', 'feedback', 'question'];
 
   return (
-    <section id={id} className="py-20 sm:py-24 px-4 sm:px-6">
-      <div className="max-w-[1180px] mx-auto">
-        <div className="text-center max-w-[680px] mx-auto mb-12">
-          <p className="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
-            {t.eyebrow}
-          </p>
-          <h2 className="ld-h2 text-[var(--ink)]">{t.title}</h2>
-          <p className="mt-4 text-[17px] text-[var(--t2)]">{t.subtitle}</p>
-        </div>
+    <section id={id} className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+      <div className="max-w-2xl mb-8 sm:mb-10">
+        <h2 className="max-w-[20ch] text-[2rem]/[1.12] sm:text-[3rem]/[1.06] display tracking-[-0.042em] text-balance text-ink">
+          {t.title}
+        </h2>
+        <p className="mt-3 text-[1.0625rem]/7 text-ink-secondary">{t.subtitle}</p>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Quick Feedback Composer (Zero DB, Pre-filled Issue / Copy) */}
-          <div className="lg:col-span-7 ld-card rounded-[32px] p-6 sm:p-8">
-            {/* Category Pills */}
-            <div className="flex flex-wrap gap-2 mb-6" role="radiogroup" aria-label="Feedback category">
-              {categories.map((cat) => {
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setCategory(cat)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                      active
-                        ? 'bg-[var(--inv)] text-[var(--invt)] border-[var(--inv)]'
-                        : 'bg-[var(--slot)] text-[var(--t2)] border-[var(--line)] hover:border-[var(--line2)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {t.categories[cat]}
-                  </button>
-                );
-              })}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Clove Panel Quick Feedback Composer */}
+        <div className="lg:col-span-7 panel rounded-panel p-6 sm:p-8">
+          {/* Category Pills */}
+          <div className="flex flex-wrap gap-1.5 mb-6" role="radiogroup" aria-label="Feedback category">
+            {categories.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-[0.875rem] font-medium transition-colors ${
+                    active
+                      ? 'bg-solid text-on-solid'
+                      : 'bg-surface-muted text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {t.categories[cat]}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 1–5 Tactile Rating */}
+          <div className="mb-5">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-[0.875rem] font-medium text-ink">{t.ratingLabel}</label>
+              <span className="mono text-xs text-ink-secondary">
+                {rating}/5 · {t.ratingLabels[rating - 1]}
+              </span>
             </div>
-
-            {/* Quick 1–5 Tactile Rating */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-[var(--ink)]">{t.ratingLabel}</label>
-                <span className="mono text-xs text-[var(--lavt)]">
-                  {rating}/5 · {t.ratingLabels[rating - 1]}
-                </span>
-              </div>
-              <div className="grid grid-cols-5 gap-2">
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => setRating(num)}
-                    aria-label={`${num} of 5: ${t.ratingLabels[num - 1]}`}
-                    className={`h-11 rounded-2xl border flex items-center justify-center gap-1 text-sm font-semibold transition-all ${
-                      rating >= num
-                        ? 'bg-[var(--lavw)] border-[var(--accent)] text-[var(--lavt)]'
-                        : 'bg-[var(--slot)] border-[var(--line)] text-[var(--t3)]'
-                    }`}
-                  >
-                    <Star
-                      className="w-4 h-4"
-                      fill={rating >= num ? 'currentColor' : 'none'}
-                      aria-hidden="true"
-                    />
-                    <span className="mono text-xs">{num}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Message */}
-            <div className="mb-5">
-              <label htmlFor="sc-feedback-msg" className="block text-sm font-medium text-[var(--ink)] mb-2">
-                {t.messageLabel}
-              </label>
-              <textarea
-                id="sc-feedback-msg"
-                rows={4}
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  if (warning) setWarning(false);
-                }}
-                placeholder={t.messagePlaceholder}
-                className="w-full rounded-2xl bg-[var(--slot)] border border-[var(--line2)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--t3)] focus:border-[var(--accent)] focus:outline-none resize-y"
-              />
-              {warning && (
-                <p className="mt-1.5 text-xs font-medium text-[var(--failt)]">{t.emptyWarning}</p>
-              )}
-            </div>
-
-            {/* Optional GitHub Handle */}
-            <div className="mb-6">
-              <label htmlFor="sc-feedback-contact" className="block text-sm font-medium text-[var(--ink)] mb-2">
-                {t.contactLabel}
-              </label>
-              <input
-                id="sc-feedback-contact"
-                type="text"
-                value={contact}
-                onChange={(e) => setContact(e.target.value)}
-                placeholder={t.contactPlaceholder}
-                className="w-full h-11 rounded-2xl bg-[var(--slot)] border border-[var(--line2)] px-4 text-[14px] text-[var(--ink)] placeholder:text-[var(--t3)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={handleOpenIssue}
-                className="ld-btn-primary h-11 px-5 text-sm flex-1 sm:flex-none"
-              >
-                <GithubIcon className="w-4 h-4" />
-                <span>{t.openIssueBtn}</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="ld-btn-secondary h-11 px-4 text-sm flex-1 sm:flex-none"
-              >
-                {copied ? (
-                  <Check className="w-4 h-4 text-[var(--okt)]" aria-hidden="true" />
-                ) : (
-                  <Copy className="w-4 h-4" aria-hidden="true" />
-                )}
-                <span>{copied ? t.copiedBtn : t.copyBtn}</span>
-              </button>
+            <div className="grid grid-cols-5 gap-2">
+              {[1, 2, 3, 4, 5].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setRating(num)}
+                  aria-label={`${num} of 5: ${t.ratingLabels[num - 1]}`}
+                  className={`h-10 rounded-[12px] border flex items-center justify-center gap-1 text-sm font-medium transition-colors ${
+                    rating >= num
+                      ? 'bg-solid text-on-solid border-transparent'
+                      : 'bg-surface-muted border-hairline text-ink-tertiary hover:text-ink'
+                  }`}
+                >
+                  <Star
+                    className="w-3.5 h-3.5"
+                    fill={rating >= num ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
+                  <span className="mono text-xs">{num}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Right Community Channels & 1-Week Pledge */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-[28px] p-6 bg-[var(--lavw)] border border-[var(--lavr)]">
-              <span className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--lavt)] font-semibold">
-                {t.pledgeTitle}
-              </span>
-              <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink)]">{t.pledgeBody}</p>
-            </div>
+          {/* Message */}
+          <div className="mb-4">
+            <label htmlFor="sc-feedback-msg" className="block text-[0.875rem] font-medium text-ink mb-2">
+              {t.messageLabel}
+            </label>
+            <textarea
+              id="sc-feedback-msg"
+              rows={4}
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (warning) setWarning(false);
+              }}
+              placeholder={t.messagePlaceholder}
+              className="w-full rounded-[14px] bg-surface-muted border border-hairline px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-tertiary focus:border-[var(--accent)] focus:outline-none resize-y"
+            />
+            {warning && (
+              <p className="mt-1.5 text-xs font-medium text-[var(--vivid-red)]">{t.emptyWarning}</p>
+            )}
+          </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              {[
-                {
-                  href: SITE_BRAND.issuesUrl,
-                  trackTarget: 'github_issues',
-                  icon: <MessageSquarePlus className="w-5 h-5 text-[var(--accent)]" />,
-                  title: t.links.issuesTitle,
-                  desc: t.links.issuesDesc,
-                },
-                {
-                  href: SITE_BRAND.pullsUrl,
-                  trackTarget: 'github_prs',
-                  icon: <GitPullRequest className="w-5 h-5 text-[var(--okt)]" />,
-                  title: t.links.prTitle,
-                  desc: t.links.prDesc,
-                },
-                {
-                  href: SITE_BRAND.xUrl,
-                  trackTarget: 'x',
-                  icon: <XIcon className="w-5 h-5 text-[var(--ink)]" />,
-                  title: t.links.xTitle,
-                  desc: t.links.xDesc,
-                },
-                {
-                  href: SITE_BRAND.coffeeUrl,
-                  trackTarget: 'buymeacoffee',
-                  icon: <Coffee className="w-5 h-5 text-[#d98a00]" />,
-                  title: t.links.coffeeTitle,
-                  desc: t.links.coffeeDesc,
-                },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track-outbound={item.trackTarget}
-                  className="ld-card rounded-[22px] p-4 flex items-center gap-3.5 hover:border-[var(--lavr)] transition-colors"
+          {/* Optional GitHub Handle */}
+          <div className="mb-6">
+            <label htmlFor="sc-feedback-contact" className="block text-[0.875rem] font-medium text-ink mb-2">
+              {t.contactLabel}
+            </label>
+            <input
+              id="sc-feedback-contact"
+              type="text"
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder={t.contactPlaceholder}
+              className="w-full h-11 rounded-[14px] bg-surface-muted border border-hairline px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-tertiary focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={handleOpenIssue}
+              className="btn-solid h-11 rounded-[12px] px-5 text-[0.9375rem] flex-1 sm:flex-none"
+            >
+              <GithubIcon className="w-4 h-4" />
+              <span>{t.openIssueBtn}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="btn-panel h-11 rounded-[12px] px-4 text-[0.9375rem] flex-1 sm:flex-none"
+            >
+              {copied ? (
+                <Check className="w-4 h-4 text-[var(--vivid-green)]" aria-hidden="true" />
+              ) : (
+                <Copy className="w-4 h-4 text-ink-secondary" aria-hidden="true" />
+              )}
+              <span>{copied ? t.copiedBtn : t.copyBtn}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right: 1-Week Pledge + Community Links (Clove .stack / .lift) */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="wall-card-surface rounded-panel p-6">
+            <span className="mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold">
+              {t.pledgeTitle}
+            </span>
+            <p className="mt-2 text-[0.9375rem]/6 text-ink">{t.pledgeBody}</p>
+          </div>
+
+          <div className="stack grid grid-cols-1 gap-3">
+            {[
+              {
+                href: SITE_BRAND.issuesUrl,
+                trackTarget: 'github_issues',
+                color: 'var(--vivid-violet)',
+                icon: <MessageSquarePlus className="w-5 h-5" />,
+                title: t.links.issuesTitle,
+                desc: t.links.issuesDesc,
+              },
+              {
+                href: SITE_BRAND.pullsUrl,
+                trackTarget: 'github_prs',
+                color: 'var(--vivid-green)',
+                icon: <GitPullRequest className="w-5 h-5" />,
+                title: t.links.prTitle,
+                desc: t.links.prDesc,
+              },
+              {
+                href: SITE_BRAND.xUrl,
+                trackTarget: 'x',
+                color: 'var(--vivid-blue)',
+                icon: <XIcon className="w-4 h-4" />,
+                title: t.links.xTitle,
+                desc: t.links.xDesc,
+              },
+              {
+                href: SITE_BRAND.coffeeUrl,
+                trackTarget: 'buymeacoffee',
+                color: 'var(--vivid-orange)',
+                icon: <Coffee className="w-5 h-5" />,
+                title: t.links.coffeeTitle,
+                desc: t.links.coffeeDesc,
+              },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-outbound={item.trackTarget}
+                className="lift panel rounded-[20px] p-4 flex items-center gap-3.5"
+              >
+                <div
+                  className="mark w-10 h-10 rounded-[12px] bg-surface-muted flex items-center justify-center shrink-0"
+                  style={{ color: item.color }}
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--slot)] border border-[var(--line)] flex items-center justify-center shrink-0">
-                    {item.icon}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-[var(--ink)]">{item.title}</p>
-                    <p className="text-[13px] text-[var(--t2)] truncate">{item.desc}</p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-[var(--t3)] shrink-0" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
+                  {item.icon}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.9375rem] font-semibold text-ink">{item.title}</p>
+                  <p className="text-[0.8125rem] text-ink-secondary truncate">{item.desc}</p>
+                </div>
+                <ExternalLink className="w-4 h-4 text-ink-tertiary shrink-0" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
       </div>

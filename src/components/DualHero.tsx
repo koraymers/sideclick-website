@@ -1,17 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Check, Copy, Download, ShieldCheck, Terminal } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, Check, Pause, Play, Terminal } from 'lucide-react';
+import type { LocaleCode } from '../i18n/config';
+import { getLocalizedPath } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
-import { getLocalizedPath, type LocaleCode } from '../i18n/config';
-import { SITE_BRAND } from '../lib/constants';
+import { FALLBACK_RELEASE, SITE_BRAND, getWorkspaceScreenshotPath } from '../lib/constants';
 import { trackEvent } from '../lib/analytics';
-import { PerAppProfileDemo, renderAppIcon } from './PerAppProfileDemo';
-import {
-  SlotCmdTabIcon,
-  SlotMouseIcon,
-  SlotScrollIcon,
-  SlotWindowsIcon,
-} from './EditorialIcons';
+import { AppleGlyph } from './Navbar';
 
 interface DualHeroProps {
   locale: LocaleCode;
@@ -20,341 +15,330 @@ interface DualHeroProps {
   automations: SiteTranslations['automations'];
 }
 
-const DOT_COLORS = ['#28c840', '#febc2e', '#8b6eff'];
+const GithubGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.13 0 1.54-.01 2.77-.01 3.15 0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+  </svg>
+);
 
-const CUTOUT_STYLES = [
-  { bg: '#1b1d24', fg: '#f2f3f7', rot: -4, serif: false },
-  { bg: '#f2f3f7', fg: '#111216', rot: 3, serif: true },
-  { bg: '#c8c0ff', fg: '#111216', rot: -2, serif: false },
-  { bg: '#4ade80', fg: '#111216', rot: 4, serif: false },
-  { bg: '#f3ebdd', fg: '#111216', rot: -3, serif: true },
-  { bg: '#8b6eff', fg: '#ffffff', rot: 2.5, serif: false },
-  { bg: '#febc2e', fg: '#111216', rot: -3.5, serif: false },
-  { bg: '#f2f3f7', fg: '#111216', rot: 2, serif: true },
-];
+const SLOT_SHOTS: Record<SiteTranslations['heroLight']['slots'][number]['id'], string> = {
+  mouse: '01_buttons.webp',
+  scroll: '02_point_and_scroll.webp',
+  windows: '04_window_manager.webp',
+  cmdtab: '05_cmd_tab.webp',
+};
+
+const SLOT_DOT_COLORS: Record<SiteTranslations['heroLight']['slots'][number]['id'], string> = {
+  mouse: '#8b6eff',
+  scroll: '#34d399',
+  windows: '#60a5fa',
+  cmdtab: '#fbbf24',
+};
 
 export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automations }) => {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [slotIdx, setSlotIdx] = useState<number[]>([0, 0, 0, 0]);
+  const [activeSlotIdx, setActiveSlotIdx] = useState(0);
+  const [activeStateIdx, setActiveStateIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [copiedBrew, setCopiedBrew] = useState(false);
-  const [previewAppIdx, setPreviewAppIdx] = useState(0);
-  const [releaseVersion, setReleaseVersion] = useState('v2.3.0');
+
+  const activeSlot = light.slots[activeSlotIdx] ?? light.slots[0];
 
   useEffect(() => {
-    setTheme(document.documentElement.classList.contains('ld-th-dark') ? 'dark' : 'light');
-    const handler = (ev: Event) => {
-      const detail = (ev as CustomEvent<'light' | 'dark'>).detail;
-      if (detail === 'light' || detail === 'dark') setTheme(detail);
-    };
-    window.addEventListener('sideclick-theme-change', handler);
+    if (paused) return;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq?.matches) return;
+    const id = window.setInterval(() => {
+      setActiveSlotIdx((i) => (i + 1) % light.slots.length);
+      setActiveStateIdx(0);
+    }, 5200);
+    return () => window.clearInterval(id);
+  }, [paused, light.slots.length]);
 
-    fetch('/api/release')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { tagName?: string } | null) => {
-        if (data?.tagName) setReleaseVersion(data.tagName);
-      })
-      .catch(() => {});
-
-    return () => window.removeEventListener('sideclick-theme-change', handler);
-  }, []);
-
-  const cycleSlot = (i: number) => {
-    const nextStateIdx = (slotIdx[i] + 1) % 3;
-    setSlotIdx((prev) => prev.map((val, idx) => (idx === i ? nextStateIdx : val)));
-    const slot = light.slots[i];
-    if (slot) {
-      trackEvent('hero_slot_cycled', {
-        slot_id: slot.id,
-        state: slot.states[nextStateIdx],
-        locale,
-      });
-    }
+  const selectSlot = (idx: number) => {
+    setActiveSlotIdx(idx);
+    setActiveStateIdx(0);
+    trackEvent('hero_slot_cycled', {
+      slot_id: light.slots[idx]?.id ?? 'mouse',
+      locale,
+    });
   };
 
-  const cyclePreviewApp = () => {
-    const nextIdx = (previewAppIdx + 1) % automations.profiles.length;
-    setPreviewAppIdx(nextIdx);
-    const nextApp = automations.profiles[nextIdx];
-    if (nextApp) {
-      trackEvent('profile_app_switched', { app: nextApp.id, surface: 'hero_light_strip' });
-    }
-  };
-
-  const copyBrew = async (source: 'hero_light' | 'hero_dark') => {
+  const copyBrew = async () => {
     try {
       await navigator.clipboard.writeText(SITE_BRAND.brewInstallCmd);
       setCopiedBrew(true);
-      trackEvent('brew_command_copied', { surface: source, locale });
+      trackEvent('brew_command_copied', { surface: 'hero', locale });
       setTimeout(() => setCopiedBrew(false), 1800);
     } catch {
-      // ignore clipboard errors
+      // ignore
     }
   };
 
-  const renderSlotIcon = (id: 'mouse' | 'scroll' | 'windows' | 'cmdtab') => {
-    if (id === 'mouse') return <SlotMouseIcon />;
-    if (id === 'scroll') return <SlotScrollIcon />;
-    if (id === 'windows') return <SlotWindowsIcon />;
-    return <SlotCmdTabIcon />;
-  };
-
-  const featuresUrl = getLocalizedPath(locale, 'features');
-  const activePreviewApp = automations.profiles[previewAppIdx] ?? automations.profiles[0];
-
   return (
-    <section id="top" className="relative pt-[132px] pb-16 sm:pt-[152px] sm:pb-20 px-4 sm:px-6 overflow-x-clip">
-      <AnimatePresence mode="wait" initial={false}>
-        {theme === 'light' ? (
-          <motion.div
-            key="hero-light"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="max-w-[1200px] mx-auto text-center"
-          >
-            {/* Interactive 4-slot H1 (Graphyn 1-1 composition) */}
-            <h1 className="ld-h1 max-w-[1040px] mx-auto text-[var(--ink)]">
-              <span>{light.h1Start}</span>{' '}
-              <span className="ld-hero-slots-grid inline">
-                {light.slots.map((slot, i) => {
-                  const stateText = slot.states[slotIdx[i]];
-                  const dotColor = DOT_COLORS[slotIdx[i]];
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      onClick={() => cycleSlot(i)}
-                      className="ld-slot"
-                      title={`${slot.label}: ${stateText}`}
-                      aria-label={`${slot.label}: ${stateText}`}
-                    >
-                      {renderSlotIcon(slot.id)}
-                      <span
-                        className="ld-slot-dot"
-                        style={{ backgroundColor: dotColor }}
-                        aria-hidden="true"
-                      />
-                      <span className="ld-tipcap">{stateText}</span>
-                    </button>
-                  );
-                })}
-              </span>{' '}
-              <br className="hidden sm:block" />
-              <span>{light.h1EndRegular}</span>{' '}
-              <span className="serif text-[var(--accent)]">{light.h1EndSerif}</span>
-            </h1>
+    <section className="pt-24 sm:pt-32 pb-8 sm:pb-12">
+      {/* Exact Clove 2-Column Split Hero Header */}
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] items-end">
+          {/* Left: Subtle version link + massive tight display H1 */}
+          <div data-rise style={{ ['--n' as string]: 0 }}>
+            <a
+              href={getLocalizedPath(locale, 'download')}
+              className="inline-flex items-center gap-2 text-[0.875rem] leading-5 group mb-4"
+            >
+              <span className="font-semibold text-ink">{FALLBACK_RELEASE.tagName}</span>
+              <span className="text-ink-secondary group-hover:text-ink transition-colors">
+                {light.badgeText}
+              </span>
+              <ArrowRight
+                className="w-3.5 h-3.5 text-ink-tertiary group-hover:translate-x-0.5 group-hover:text-ink transition-all"
+                aria-hidden="true"
+              />
+            </a>
 
-            <p className="mt-7 text-[18px] sm:text-[21px] leading-[1.5] text-[var(--t2)] max-w-[650px] mx-auto [text-wrap:balance]">
+            <h1 className="max-w-[18ch] text-[2.45rem]/[1.02] sm:text-[3.5rem]/[1] lg:text-[4.25rem]/[0.98] display tracking-[-0.048em] text-balance text-ink">
+              <span className="block">{dark.h2Line1}</span>
+              <span className="block">{dark.h2Line2}</span>
+            </h1>
+          </div>
+
+          {/* Right: Intro paragraph + Primary/Secondary CTAs + caption */}
+          <div data-rise style={{ ['--n' as string]: 1 }} className="pb-1">
+            <p className="max-w-[46ch] text-[1.0625rem]/7 text-pretty text-ink-secondary">
               {light.subtitle}
             </p>
 
-            {/* Primary CTAs */}
-            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <a
                 href="/api/download"
                 data-hero-cta
-                data-track-download="hero_light"
-                className="ld-btn-primary h-[54px] px-7 text-[17px] w-full sm:w-auto"
+                data-track-download="hero_primary"
+                className="btn-solid h-11 rounded-[12px] px-5 pl-4 text-[0.9375rem]"
               >
-                <Download className="w-[18px] h-[18px]" aria-hidden="true" />
+                <AppleGlyph className="w-4 h-4 -mt-0.5" />
                 <span>{light.primaryCta}</span>
-                <span className="mono text-xs opacity-70 ml-1">{releaseVersion}</span>
               </a>
+
               <a
-                href={featuresUrl}
-                onClick={() => trackEvent('explore_features_click', { surface: 'hero_light', locale })}
-                className="ld-btn-secondary h-[54px] px-6 text-[16px] w-full sm:w-auto"
+                href={SITE_BRAND.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-outbound="github_hero"
+                className="btn-panel h-11 rounded-[12px] px-5 pl-4 text-[0.9375rem]"
               >
-                <span>{light.secondaryCta}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <GithubGlyph className="w-4 h-4" />
+                <span>GitHub</span>
               </a>
             </div>
 
-            {/* Brutalist Green MIT Badge + Copyable Brew Pill */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <span className="ld-rt">{light.badgeText}</span>
+            <div className="mt-3 flex flex-col items-start gap-1 text-[0.8125rem] text-ink-tertiary">
+              <span>{light.badgeSub}</span>
               <button
                 type="button"
-                onClick={() => copyBrew('hero_light')}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[var(--line2)] bg-[var(--card)] text-xs font-medium text-[var(--t2)] hover:text-[var(--ink)] hover:border-[var(--accent)] transition-colors"
-                title={SITE_BRAND.brewInstallCmd}
+                onClick={copyBrew}
+                className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
               >
-                <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <code className="mono text-[11px]">{copiedBrew ? light.copied : 'brew install --cask sideclick'}</code>
                 {copiedBrew ? (
-                  <Check className="w-3.5 h-3.5 text-[#0f6f3c]" aria-hidden="true" />
+                  <Check className="w-3 h-3 text-[#28c840]" aria-hidden="true" />
                 ) : (
-                  <Copy className="w-3 h-3 opacity-60" aria-hidden="true" />
+                  <Terminal className="w-3 h-3" aria-hidden="true" />
                 )}
+                <span>{copiedBrew ? light.copied : light.brewHint}</span>
               </button>
             </div>
-            <p className="mt-3 mono text-[12px] text-[var(--t3)]">{light.badgeSub}</p>
+          </div>
+        </div>
+      </div>
 
-            {/* Bottom 3-Column Overview Strip (Graphyn 1-1) */}
-            <div className="mt-16 pt-10 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10 text-left max-w-[1160px] mx-auto">
-              {/* Step 1 */}
-              <div className="ld-card sm:border-0 sm:bg-transparent sm:shadow-none rounded-[22px] p-5 sm:p-0">
-                <div className="flex items-center gap-2.5 mb-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--slot)] border border-[var(--line)] flex items-center justify-center">
-                    <SlotMouseIcon className="w-7 h-7" />
-                  </div>
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--slot)] border border-[var(--line)] flex items-center justify-center">
-                    <SlotScrollIcon className="w-7 h-7" />
-                  </div>
-                  <div className="w-11 h-11 rounded-2xl border border-dashed border-[var(--slotb)] flex items-center justify-center mono text-sm text-[var(--t3)]">
-                    +
-                  </div>
-                </div>
-                <h2 className="text-[17px] font-semibold text-[var(--ink)]">{light.steps[0].title}</h2>
-                <p className="mt-1 text-[14px] leading-relaxed text-[var(--t2)]">{light.steps[0].desc}</p>
-              </div>
-
-              {/* Step 2 */}
-              <div className="ld-card sm:border-0 sm:bg-transparent sm:shadow-none rounded-[22px] p-5 sm:p-0">
-                <div className="flex flex-wrap gap-1.5 mb-3">
-                  {light.steps[1].chips.map((chip) => (
-                    <span
-                      key={chip}
-                      className="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--line2)] text-[12px] font-medium text-[var(--ink)]"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <h2 className="text-[17px] font-semibold text-[var(--ink)]">{light.steps[1].title}</h2>
-                <p className="mt-1 text-[14px] leading-relaxed text-[var(--t2)]">{light.steps[1].desc}</p>
-              </div>
-
-              {/* Step 3: Interactive 3-App Profile Cycle Chip */}
-              <div className="ld-card sm:border-0 sm:bg-transparent sm:shadow-none rounded-[22px] p-5 sm:p-0">
-                <button
-                  type="button"
-                  onClick={cyclePreviewApp}
-                  className="w-full flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-2xl bg-[var(--card)] border border-[var(--line2)] hover:border-[var(--accent)] transition-colors text-left"
-                  title={activePreviewApp.rules[0].action}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ShieldCheck className="w-4 h-4 text-[#0f6f3c] shrink-0" aria-hidden="true" />
-                    <span className="text-xs font-medium text-[var(--ink)] truncate">
-                      {light.steps[2].promptTitle}
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--lavw)] text-[var(--lavt)] text-[11px] font-semibold shrink-0">
-                    {renderAppIcon(activePreviewApp.id, 'w-3.5 h-3.5 shrink-0')}
-                    <span>
-                      {activePreviewApp.name} · {activePreviewApp.rules[0].key}
-                    </span>
-                  </span>
-                </button>
-                <h2 className="text-[17px] font-semibold text-[var(--ink)]">{light.steps[2].title}</h2>
-                <p className="mt-1 text-[14px] leading-relaxed text-[var(--t2)]">{light.steps[2].desc}</p>
-              </div>
+      {/* Exact Clove Wide 1360x640 macOS Wallpaper Interactive Stage */}
+      <div
+        data-rise
+        style={{ ['--n' as string]: 2 }}
+        className="mx-auto mt-10 sm:mt-14 max-w-[88rem] px-4 sm:px-6"
+      >
+        <div
+          className={`wallpaper rounded-panel shadow-card relative flex flex-col justify-between min-h-[420px] sm:min-h-[540px] lg:min-h-[620px] px-4 sm:px-8 lg:px-12 pb-5 sm:pb-7 pt-0 ${
+            paused ? 'anim-paused' : ''
+          }`}
+          role="region"
+          aria-label="SideClick macOS app live showcase"
+        >
+          {/* Clove-style macOS Notch anchored to top edge with animated expand */}
+          <div className="flex items-start justify-center relative z-10">
+            <div className="clove-notch-anim bg-[#0b0b0e] text-white rounded-b-[18px] px-4 sm:px-5 h-8 sm:h-9 inline-flex items-center gap-2.5 shadow-lg border-x border-b border-white/10">
+              <span
+                className="clove-pulse-anim w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: SLOT_DOT_COLORS[activeSlot.id] }}
+                aria-hidden="true"
+              />
+              <span className="font-app text-[12px] font-medium tracking-[-0.01em] text-white/95">
+                {activeSlot.label}
+              </span>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <span className="hidden sm:inline mono text-[11px] text-white/70">
+                {activeSlot.states[activeStateIdx]}
+              </span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white/10 mono text-[10px] text-[#4ade80]">
+                {activeSlot.statusLabel}
+              </span>
             </div>
-          </motion.div>
-        ) : (
-          /* ---------- DARK HERO (Graphyn Cutout Ransom-Note Letters + 3-App Per-App Profile Demo) ---------- */
-          <motion.div
-            key="hero-dark"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="max-w-[1180px] mx-auto"
+
+            {/* Top-right Pause/Play Animation Toggle (exact Clove control) */}
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Play animations' : 'Pause animations'}
+              title={paused ? 'Play animations' : 'Pause animations'}
+              className="absolute right-0 top-4 sm:top-5 size-9 rounded-full bg-black/25 hover:bg-black/40 text-white backdrop-blur-md inline-flex items-center justify-center transition-colors border border-white/15"
+            >
+              {paused ? (
+                <Play className="w-3.5 h-3.5 translate-x-[0.5px]" fill="currentColor" aria-hidden="true" />
+              ) : (
+                <Pause className="w-3.5 h-3.5" fill="currentColor" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {/* Animated macOS Pointer (Clove signature floating cursor gliding over stage) */}
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="hidden lg:block clove-cursor-anim pointer-events-none absolute right-[24%] bottom-[26%] z-20 w-6 h-6 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
           >
-            <div className="text-center">
-              <p className="mono text-[12px] tracking-[0.22em] uppercase text-[var(--t3)] mb-6">
-                {dark.eyebrow}
-              </p>
-              <div
-                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5 sm:gap-x-7"
-                aria-label={`${dark.cutoutWords[0]} ${dark.cutoutWords[1]}`}
-              >
-                {dark.cutoutWords.map((word, wordIdx) => {
-                  const charOffset = dark.cutoutWords
-                    .slice(0, wordIdx)
-                    .reduce((sum, w) => sum + w.length + 1, 0);
-                  return (
-                    <span
-                      key={`${word}-${wordIdx}`}
-                      className="inline-flex flex-nowrap items-center gap-1 sm:gap-2.5"
-                    >
-                      {[...word].map((ch, localIdx) => {
-                        const st = CUTOUT_STYLES[(charOffset + localIdx) % CUTOUT_STYLES.length];
-                        return (
-                          <span
-                            key={`ch-${wordIdx}-${localIdx}`}
-                            className={`ld-cutout ${st.serif ? 'serif' : 'font-bold'}`}
-                            style={{
-                              backgroundColor: st.bg,
-                              color: st.fg,
-                              transform: `rotate(${st.rot}deg)`,
-                            }}
-                          >
-                            {ch}
-                          </span>
-                        );
-                      })}
-                    </span>
-                  );
-                })}
-              </div>
+            <path
+              d="M5.5 3.2v16.1l4.3-4.2 2.7 5.6 2.1-1-2.7-5.5 5.6-.1L5.5 3.2Z"
+              fill="#0b0b0e"
+              stroke="#ffffff"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          {/* Center Stage: Floating Real SideClick macOS Window + Companion Dark Glass HUD */}
+          <div className="my-auto py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px] gap-6 items-center">
+            {/* Real Transparent SideClick macOS App Screenshot */}
+            <div className="relative flex items-center justify-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeSlot.id}
+                  initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                  transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}
+                  className="w-full max-w-[780px] mx-auto clove-float-anim"
+                >
+                  <img
+                    src={getWorkspaceScreenshotPath(SLOT_SHOTS[activeSlot.id])}
+                    alt={`SideClick ${activeSlot.label}`}
+                    width={1400}
+                    height={917}
+                    className="w-full h-auto max-h-[340px] sm:max-h-[430px] lg:max-h-[465px] object-contain mx-auto drop-shadow-[0_24px_48px_rgba(0,0,0,0.34)]"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              {/* Left Split */}
-              <div className="lg:col-span-7 text-left">
-                <h1 className="text-[clamp(34px,4.4vw,58px)] font-medium leading-[1.05] tracking-[-0.04em] text-[var(--ink)]">
-                  {dark.h2Line1}
-                  <br />
-                  <span className="text-[var(--t3)]">{dark.h2Line2}</span>
-                </h1>
-                <p className="mt-5 text-[18px] leading-[1.55] text-[var(--t2)] max-w-[560px]">
-                  {dark.subtitle}
-                </p>
+            {/* Companion Floating Dark Glass HUD (matches Clove's secondary floating macOS panel) */}
+            <div className="hidden lg:flex flex-col gap-3">
+              <div className="black-glass rounded-[20px] p-4 font-app">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <img
+                      src="/brand/app-icon-128.webp"
+                      alt=""
+                      width={22}
+                      height={22}
+                      className="w-[22px] h-[22px] rounded-[6px] shrink-0"
+                    />
+                    <span className="text-[13px] font-medium text-white truncate">
+                      {activeSlot.label}
+                    </span>
+                  </div>
+                  <span className="mono text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#4ade80]">
+                    {activeSlot.statusLabel}
+                  </span>
+                </div>
 
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {dark.chips.map((chip) => (
+                {/* Clickable State Chips */}
+                <div className="mt-3 space-y-1.5">
+                  {activeSlot.states.map((st, idx) => {
+                    const selected = activeStateIdx === idx;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setActiveStateIdx(idx)}
+                        className={`w-full text-left px-3 py-2 rounded-[11px] text-[12.5px] flex items-center justify-between gap-2 transition-colors ${
+                          selected
+                            ? 'bg-white/15 text-white font-medium'
+                            : 'bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white'
+                        }`}
+                      >
+                        <span className="truncate">{st}</span>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            selected ? 'bg-[#4ade80]' : 'bg-white/25'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Active Per-App Profiles Pill Card */}
+              <div className="black-glass rounded-[18px] px-4 py-3 font-app">
+                <p className="mono text-[10px] uppercase tracking-[0.12em] text-white/50 mb-2">
+                  {automations.jobLabel}
+                </p>
+                <div className="flex items-center justify-between gap-1.5">
+                  {automations.profiles.map((p) => (
                     <span
-                      key={chip}
-                      className="px-3.5 py-1.5 rounded-full bg-[var(--card)] border border-[var(--line2)] text-[13px] font-medium text-[var(--ink)]"
+                      key={p.id}
+                      className="flex-1 text-center py-1.5 px-2 rounded-[9px] bg-white/[0.07] text-[11.5px] font-medium text-white/90 truncate"
                     >
-                      {chip}
+                      {p.name}
                     </span>
                   ))}
                 </div>
-
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <a
-                    href="/api/download"
-                    data-hero-cta
-                    data-track-download="hero_dark"
-                    className="ld-btn-primary h-[54px] px-7 text-[17px]"
-                  >
-                    <Download className="w-[18px] h-[18px]" aria-hidden="true" />
-                    <span>{dark.primaryCta}</span>
-                    <span className="mono text-xs opacity-65">{releaseVersion}</span>
-                  </a>
-                  <span className="ld-rt">{dark.badgeText}</span>
-                </div>
-              </div>
-
-              {/* Right Split: Shared Interactive 3-App Per-App Profile & Live Remapping Demo */}
-              <div className="lg:col-span-5">
-                <PerAppProfileDemo
-                  t={automations}
-                  variant="hero"
-                  brewFooter={{
-                    onCopy: () => copyBrew('hero_dark'),
-                    copied: copiedBrew,
-                    label: copiedBrew ? light.copied : 'brew cask',
-                  }}
-                />
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {/* Bottom-Center Floating 4-Slot Switcher (Crisp, Zero Overlap, All 8 Locales) */}
+          <div className="flex justify-center relative z-10">
+            <div
+              className="black-glass rounded-full p-1 inline-flex flex-wrap justify-center gap-1 max-w-full"
+              role="tablist"
+              aria-label="Core SideClick workspaces"
+            >
+              {light.slots.map((slot, idx) => {
+                const isActive = idx === activeSlotIdx;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => selectSlot(idx)}
+                    className={`px-3 sm:px-4 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium transition-all inline-flex items-center gap-1.5 ${
+                      isActive
+                        ? 'bg-white text-[#111216] shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: SLOT_DOT_COLORS[slot.id] }}
+                      aria-hidden="true"
+                    />
+                    <span>{slot.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };

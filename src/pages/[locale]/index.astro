@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { DualHero } from '../../components/DualHero';
-import { ComparisonGrid } from '../../components/ComparisonGrid';
 import { InteractiveSuiteBento } from '../../components/InteractiveSuiteBento';
+import { ComparisonGrid } from '../../components/ComparisonGrid';
+import { WorkspacesShowcaseCarousel } from '../../components/WorkspacesShowcaseCarousel';
 import { AutomationsSection } from '../../components/AutomationsSection';
 import { ReleaseReceiptSection } from '../../components/ReleaseReceiptSection';
 import { FaqSection } from '../../components/FaqSection';
 import { QuickFeedbackSection } from '../../components/QuickFeedbackSection';
-import { ClosingBanner } from '../../components/ClosingBanner';
 import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
 import {
   buildFaqSchema,
@@ -40,11 +40,26 @@ const schemas = [
   jsonLd={schemas}
 >
   <DualHero client:load locale={locale} light={t.heroLight} dark={t.heroDark} automations={t.automations} />
+  <InteractiveSuiteBento
+    client:load
+    t={t.suite}
+    automations={t.automations}
+    steps={t.heroLight.steps}
+  />
   <ComparisonGrid client:load t={t.comparison} />
-  <InteractiveSuiteBento client:load t={t.suite} />
+  <WorkspacesShowcaseCarousel
+    client:load
+    t={t.featuresPage}
+    perks={t.automations.perks}
+  />
   <AutomationsSection client:load t={t.automations} />
-  <ReleaseReceiptSection client:load locale={locale} t={t.receipt} />
+  <ReleaseReceiptSection
+    client:load
+    locale={locale}
+    t={t.receipt}
+    privacyPillars={t.privacyPage.pillars}
+    privacyLinkLabel={t.privacyPage.permissionsTitle}
+  />
   <FaqSection client:load t={t.faq} />
   <QuickFeedbackSection client:load t={t.feedback} />
-  <ClosingBanner t={t.closing} />
 </BaseLayout>

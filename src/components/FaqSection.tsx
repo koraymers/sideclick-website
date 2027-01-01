@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, Copy } from 'lucide-react';
+import { Check, Copy, Plus } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
 import { trackEvent } from '../lib/analytics';
 
@@ -10,7 +10,7 @@ interface FaqSectionProps {
 }
 
 export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
-  const [openId, setOpenId] = useState<string>(t.items[3]?.id ?? t.items[0]?.id ?? '');
+  const [openId, setOpenId] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const copyCommand = async (itemId: string, cmd: string) => {
@@ -25,26 +25,24 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
   };
 
   return (
-    <section id={id} className="py-20 sm:py-28 px-4 sm:px-6">
-      <div className="max-w-[900px] mx-auto">
-        <div className="text-center mb-12">
-          <p className="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
-            {t.eyebrow}
+    <section id={id} className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+      {/* Exact Clove 2-Column Sticky FAQ Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
+        <div className="lg:sticky lg:top-28">
+          <h2 className="max-w-[12ch] text-[2rem]/[1.08] sm:text-[3rem]/[1.04] display tracking-[-0.042em] text-balance text-ink">
+            {t.title}
+          </h2>
+          <p className="mt-3.5 text-[0.9375rem]/6 text-ink-secondary max-w-[32ch]">
+            {t.subtitle}
           </p>
-          <h2 className="ld-h2 text-[var(--ink)]">{t.title}</h2>
-          <p className="mt-4 text-[17px] text-[var(--t2)] max-w-[620px] mx-auto">{t.subtitle}</p>
         </div>
 
-        <div className="space-y-3">
-          {t.items.map((item, idx) => {
+        {/* Hairline Accordion Rows (+ smoothly rotates 45deg to x) */}
+        <div>
+          {t.items.map((item) => {
             const isOpen = openId === item.id;
             return (
-              <div
-                key={item.id}
-                className={`ld-card rounded-[24px] overflow-hidden transition-colors ${
-                  isOpen ? 'border-[var(--lavr)]' : ''
-                }`}
-              >
+              <div key={item.id} className="clove-faq-item">
                 <button
                   type="button"
                   onClick={() => {
@@ -54,19 +52,14 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
                   }}
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${item.id}`}
-                  className="w-full px-5 sm:px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[var(--slot)] transition-colors"
+                  className="w-full py-5 text-left flex items-center justify-between gap-4 group"
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <span className="mono text-xs text-[var(--t3)] mt-1 shrink-0 w-6">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-[16px] sm:text-[17px] font-semibold tracking-tight text-[var(--ink)] leading-snug">
-                      {item.question}
-                    </span>
-                  </div>
-                  <ChevronDown
-                    className={`w-5 h-5 text-[var(--t3)] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                  <span className="text-[1rem]/6 font-medium text-ink group-hover:opacity-75 transition-opacity">
+                    {item.question}
+                  </span>
+                  <Plus
+                    className={`w-4 h-4 text-ink-tertiary shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                      isOpen ? 'rotate-45 text-ink' : ''
                     }`}
                     aria-hidden="true"
                   />
@@ -79,26 +72,24 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                      transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="px-5 sm:px-6 pb-6 pt-1 pl-[54px] sm:pl-[60px] text-[15px] leading-relaxed text-[var(--t2)]">
+                      <div className="pb-5 pr-6 text-[0.9375rem]/6 text-ink-secondary">
                         <p>{item.answer}</p>
                         {item.command && (
-                          <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-[var(--slot)] border border-[var(--line2)] px-4 py-3">
-                            <code className="mono text-xs text-[var(--ink)] break-all">
-                              {item.command}
-                            </code>
+                          <div className="mt-3.5 flex items-center justify-between gap-2 rounded-[12px] bg-surface-muted border border-hairline px-3.5 py-2.5">
+                            <code className="mono text-xs text-ink break-all">{item.command}</code>
                             <button
                               type="button"
                               onClick={() => copyCommand(item.id, item.command!)}
-                              className="p-2 rounded-xl bg-[var(--card)] border border-[var(--line)] hover:border-[var(--accent)] shrink-0 transition-colors"
+                              className="p-1.5 rounded-lg bg-surface shadow-card shrink-0 hover:opacity-80 transition-opacity"
                               aria-label="Copy command"
                             >
                               {copiedId === item.id ? (
-                                <Check className="w-3.5 h-3.5 text-[var(--okt)]" />
+                                <Check className="w-3.5 h-3.5 text-[var(--vivid-green)]" />
                               ) : (
-                                <Copy className="w-3.5 h-3.5 text-[var(--t2)]" />
+                                <Copy className="w-3.5 h-3.5 text-ink-secondary" />
                               )}
                             </button>
                           </div>

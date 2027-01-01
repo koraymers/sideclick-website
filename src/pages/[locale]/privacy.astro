@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { ClosingBanner } from '../../components/ClosingBanner';
 import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
 import { SITE_BRAND } from '../../lib/constants';
 import { buildBreadcrumbSchema } from '../../lib/seo';
@@ -27,52 +26,54 @@ const schemas = [
   t={t}
   jsonLd={schemas}
 >
-  <section class="pt-[136px] pb-20 px-4 sm:px-6">
-    <div class="max-w-[1080px] mx-auto space-y-14">
-      <div class="text-center max-w-[780px] mx-auto">
-        <p class="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
+  <section class="pt-28 sm:pt-36 pb-12 px-5 sm:px-8">
+    <div class="mx-auto max-w-6xl space-y-12">
+      <div class="max-w-3xl" data-rise>
+        <p class="mono text-[11px] uppercase tracking-[0.14em] text-ink-tertiary mb-3">
           {t.privacyPage.eyebrow}
         </p>
-        <h1 class="ld-h1 text-[var(--ink)]">{t.privacyPage.h1}</h1>
-        <p class="mt-5 text-[18px] leading-relaxed text-[var(--t2)]">
+        <h1 class="text-[2.5rem]/[1.05] sm:text-[4rem]/[1] display tracking-[-0.045em] text-balance text-ink">
+          {t.privacyPage.h1}
+        </h1>
+        <p class="mt-4 text-[1.0625rem]/7 text-ink-secondary max-w-[56ch]">
           {t.privacyPage.subtitle}
         </p>
       </div>
 
-      {/* 4 Core Privacy Pillars */}
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 Core Privacy Pillars (Clove .stack / .lift) */}
+      <div class="stack grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {t.privacyPage.pillars.map((pillar) => (
-          <div class="ld-card rounded-[26px] p-6">
-            <h2 class="text-[17px] font-semibold text-[var(--ink)]">{pillar.title}</h2>
-            <p class="mt-2 text-[14px] leading-relaxed text-[var(--t2)]">{pillar.desc}</p>
+          <div class="lift panel rounded-panel p-6">
+            <h2 class="text-[1.0625rem]/6 font-semibold tracking-[-0.015em] text-ink">{pillar.title}</h2>
+            <p class="mt-2 text-[0.875rem]/5 text-ink-secondary">{pillar.desc}</p>
           </div>
         ))}
       </div>
 
-      {/* Long Explanatory Deep Dive: System & App Protection Override (macOS 27+) */}
-      <article class="ld-card rounded-[32px] p-7 sm:p-10 border-[var(--lavr)]">
-        <span class="inline-flex px-3 py-1 rounded-full bg-[var(--lavw)] text-[var(--lavt)] mono text-[11px] font-semibold mb-4">
+      {/* Deep Dive: System & App Protection Override (macOS 27+) */}
+      <article class="wall-card-surface rounded-panel p-7 sm:p-10">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-solid text-on-solid mono text-[11px] font-medium mb-4">
           macOS 27+
         </span>
-        <h2 class="text-[26px] sm:text-[30px] font-semibold tracking-tight text-[var(--ink)] mb-4">
+        <h2 class="text-[1.5rem]/8 sm:text-[2rem]/9 display tracking-[-0.03em] text-ink mb-4">
           {t.privacyPage.overrideDeepDiveTitle}
         </h2>
-        <div class="space-y-4 text-[16px] leading-relaxed text-[var(--t2)]">
+        <div class="space-y-4 text-[0.9375rem]/7 text-ink-secondary max-w-[74ch]">
           {t.privacyPage.overrideDeepDiveBody.map((p) => (
             <p>{p}</p>
           ))}
         </div>
       </article>
 
-      {/* Explanatory Deep Dive: Screen & System Audio Recording */}
-      <article class="ld-card rounded-[32px] p-7 sm:p-10">
-        <span class="inline-flex px-3 py-1 rounded-full bg-[var(--okw)] text-[var(--okt)] mono text-[11px] font-semibold mb-4">
+      {/* Deep Dive: Screen & System Audio Recording */}
+      <article class="panel rounded-panel p-7 sm:p-10">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-[color-mix(in_oklch,var(--vivid-green)_14%,transparent)] text-[var(--vivid-green)] mono text-[11px] font-semibold mb-4">
           Optional
         </span>
-        <h2 class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-[var(--ink)] mb-4">
+        <h2 class="text-[1.5rem]/8 sm:text-[1.875rem]/9 display tracking-[-0.03em] text-ink mb-4">
           {t.privacyPage.audioDeepDiveTitle}
         </h2>
-        <div class="space-y-3 text-[16px] leading-relaxed text-[var(--t2)]">
+        <div class="space-y-3 text-[0.9375rem]/7 text-ink-secondary max-w-[74ch]">
           {t.privacyPage.audioDeepDiveBody.map((p) => (
             <p>{p}</p>
           ))}
@@ -82,18 +83,18 @@ const schemas = [
       {/* Permissions Table */}
       <div>
         <div class="mb-6">
-          <h2 class="text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+          <h2 class="text-[1.75rem]/9 display tracking-[-0.035em] text-ink">
             {t.privacyPage.permissionsTitle}
           </h2>
-          <p class="mt-2 text-[15px] text-[var(--t2)]">{t.privacyPage.permissionsSubtitle}</p>
+          <p class="mt-1.5 text-[0.9375rem] text-ink-secondary">{t.privacyPage.permissionsSubtitle}</p>
         </div>
-        <div class="ld-card rounded-[28px] overflow-hidden">
+        <div class="panel rounded-panel overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[700px]">
               <thead>
-                <tr class="border-b border-[var(--line)] bg-[var(--slot)]">
+                <tr class="border-b border-hairline bg-surface-muted">
                   {t.privacyPage.permissionsHeaders.map((h) => (
-                    <th class="px-5 py-4 mono text-[11px] uppercase tracking-wider text-[var(--t3)] font-semibold">
+                    <th class="px-5 py-3.5 mono text-[11px] uppercase tracking-wider text-ink-tertiary font-semibold">
                       {h}
                     </th>
                   ))}
@@ -101,15 +102,15 @@ const schemas = [
               </thead>
               <tbody>
                 {t.privacyPage.permissionsRows.map((row) => (
-                  <tr class="border-b border-[var(--line)] last:border-b-0">
-                    <td class="px-5 py-4 text-[14px] font-semibold text-[var(--ink)]">{row.name}</td>
-                    <td class="px-5 py-4 text-[13px] text-[var(--t2)]">{row.scope}</td>
-                    <td class="px-5 py-4">
-                      <span class="px-2.5 py-1 rounded-full bg-[var(--slot)] border border-[var(--line2)] mono text-[11px] font-medium text-[var(--ink)] whitespace-nowrap">
+                  <tr class="border-b border-hairline last:border-b-0">
+                    <td class="px-5 py-3.5 text-[0.875rem] font-semibold text-ink">{row.name}</td>
+                    <td class="px-5 py-3.5 text-[0.8125rem] text-ink-secondary">{row.scope}</td>
+                    <td class="px-5 py-3.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-surface-muted border border-hairline mono text-[11px] font-medium text-ink whitespace-nowrap">
                         {row.required}
                       </span>
                     </td>
-                    <td class="px-5 py-4 text-[13px] leading-relaxed text-[var(--t2)]">{row.details}</td>
+                    <td class="px-5 py-3.5 text-[0.8125rem]/5 text-ink-secondary">{row.details}</td>
                   </tr>
                 ))}
               </tbody>
@@ -119,20 +120,20 @@ const schemas = [
       </div>
 
       {/* Network Policy & Audit Links */}
-      <div class="ld-card rounded-[28px] p-7 sm:p-9">
-        <h2 class="text-[22px] font-semibold text-[var(--ink)] mb-3">
+      <div class="panel rounded-panel p-7 sm:p-9">
+        <h2 class="text-[1.375rem]/7 font-semibold tracking-[-0.02em] text-ink mb-3">
           {t.privacyPage.networkTitle}
         </h2>
-        <p class="text-[15px] leading-relaxed text-[var(--t2)] mb-6">
+        <p class="text-[0.9375rem]/6 text-ink-secondary mb-6 max-w-[70ch]">
           {t.privacyPage.networkBody}
         </p>
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2.5">
           <a
             href={SITE_BRAND.securityAuditUrl}
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="github_security_audit"
-            className="ld-btn-primary h-11 px-5 text-sm"
+            class="btn-solid h-11 rounded-[12px] px-5 text-sm"
           >
             {t.privacyPage.auditCta}
           </a>
@@ -141,7 +142,7 @@ const schemas = [
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="github_threat_model"
-            className="ld-btn-secondary h-11 px-5 text-sm"
+            class="btn-panel h-11 rounded-[12px] px-5 text-sm"
           >
             {t.privacyPage.threatModelCta}
           </a>
@@ -149,6 +150,4 @@ const schemas = [
       </div>
     </div>
   </section>
-
-  <ClosingBanner t={t.closing} />
 </BaseLayout>

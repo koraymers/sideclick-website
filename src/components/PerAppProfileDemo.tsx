@@ -8,7 +8,7 @@ type AppId = AppProfileDemoItem['id'];
 
 interface PerAppProfileDemoProps {
   t: SiteTranslations['automations'];
-  variant?: 'hero' | 'section';
+  variant?: 'hero' | 'section' | 'compact';
   brewFooter?: {
     onCopy: () => void;
     copied: boolean;
@@ -40,24 +40,9 @@ const ChromeIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' })
 const SpotifyIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
     <circle cx="12" cy="12" r="9.5" fill="#1DB954" />
-    <path
-      d="M7.1 9.6c3.2-.9 6.8-.6 9.8 1"
-      stroke="#111216"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-    />
-    <path
-      d="M7.8 12.8c2.6-.7 5.5-.5 7.9.9"
-      stroke="#111216"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    <path
-      d="M8.5 15.8c2-.5 4.2-.3 6 .7"
-      stroke="#111216"
-      strokeWidth="1.35"
-      strokeLinecap="round"
-    />
+    <path d="M7.1 9.6c3.2-.9 6.8-.6 9.8 1" stroke="#111216" strokeWidth="1.9" strokeLinecap="round" />
+    <path d="M7.8 12.8c2.6-.7 5.5-.5 7.9.9" stroke="#111216" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M8.5 15.8c2-.5 4.2-.3 6 .7" stroke="#111216" strokeWidth="1.35" strokeLinecap="round" />
   </svg>
 );
 
@@ -101,7 +86,6 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
   const profile = t.profiles.find((p) => p.id === activeApp) ?? t.profiles[0];
   const hasDraft = drafts[activeApp];
   const isTested = tested[activeApp];
-  const isHero = variant === 'hero';
 
   const switchApp = (appId: AppId) => {
     if (appId === activeApp) return;
@@ -138,16 +122,87 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
     setTriggered((curr) => (curr?.app === activeApp ? null : curr));
   };
 
+  /* Clove-style floating dark-glass compact HUD variant (for bento card) */
+  if (variant === 'compact') {
+    return (
+      <div className="black-glass rounded-[20px] p-4 font-app text-white">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="inline-flex items-center gap-1 p-0.5 rounded-[10px] bg-white/10">
+            {t.profiles.map((app) => {
+              const selected = app.id === activeApp;
+              return (
+                <button
+                  key={app.id}
+                  type="button"
+                  onClick={() => switchApp(app.id)}
+                  className={`px-2 py-1 rounded-[8px] text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
+                    selected ? 'bg-white text-[#111216]' : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  {renderAppIcon(app.id, 'w-3 h-3 shrink-0')}
+                  <span>{app.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {profile.rules.map((rule, idx) => {
+            const isFired = triggered?.app === profile.id && triggered.key === rule.key;
+            const barWidth = idx === 0 ? '82%' : idx === 1 ? '64%' : '48%';
+            return (
+              <button
+                key={rule.key}
+                type="button"
+                onClick={() => triggerRule(rule.key, rule.feedback)}
+                className="w-full text-left group"
+              >
+                <div className="flex items-center justify-between gap-2 text-[12px] mb-1">
+                  <span className="text-white/95 font-medium truncate">
+                    <span className="mono text-[10.5px] text-white/60 mr-1.5">{rule.key}</span>
+                    {rule.action}
+                  </span>
+                  <span
+                    className={`mono text-[10.5px] shrink-0 ${
+                      isFired ? 'text-[#4ade80]' : 'text-white/55 group-hover:text-white/85'
+                    }`}
+                  >
+                    {isFired ? '10 ms' : rule.status}
+                  </span>
+                </div>
+                <div className="h-[3px] w-full rounded-full bg-white/12 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: isFired ? '100%' : barWidth,
+                      backgroundColor: isFired ? '#4ade80' : profile.accent,
+                    }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 pt-2.5 border-t border-white/10 min-h-[22px] flex items-center justify-between">
+          {triggered && triggered.app === profile.id ? (
+            <span className="mono text-[10.5px] text-[#4ade80] truncate">{triggered.feedback}</span>
+          ) : (
+            <span className="mono text-[10px] text-white/45 truncate">{t.liveClickHint}</span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  /* Full Interactive Clove Panel Variant */
   return (
-    <div
-      className={`ld-card rounded-[32px] flex flex-col justify-between ${
-        isHero ? 'p-5 sm:p-6' : 'p-6 sm:p-7 h-full'
-      }`}
-    >
+    <div className="panel rounded-panel p-6 sm:p-7 h-full flex flex-col justify-between">
       <div>
-        {/* 3-App Segmented Selector */}
+        {/* 3-App Clove Pill Switcher */}
         <div
-          className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[var(--slot)] border border-[var(--line)] mb-5"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-surface-muted mb-5"
           role="tablist"
           aria-label="Per-app profile switcher"
         >
@@ -160,14 +215,14 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => switchApp(app.id)}
-                className={`relative h-9 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-semibold transition-colors min-w-0 ${
+                className={`h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors ${
                   selected
-                    ? 'bg-[var(--card)] text-[var(--ink)] border border-[var(--line2)] shadow-sm'
-                    : 'text-[var(--t2)] hover:text-[var(--ink)] border border-transparent'
+                    ? 'bg-solid text-on-solid'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
-                {renderAppIcon(app.id, 'w-4 h-4 shrink-0')}
-                <span className="truncate">{app.name}</span>
+                {renderAppIcon(app.id, 'w-3.5 h-3.5 shrink-0')}
+                <span>{app.name}</span>
               </button>
             );
           })}
@@ -178,61 +233,43 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
             key={profile.id}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
+            exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.18 }}
           >
             {/* Active App Header */}
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border"
-                  style={{
-                    backgroundColor: `${profile.accent}18`,
-                    borderColor: `${profile.accent}45`,
-                  }}
-                >
-                  {renderAppIcon(profile.id, 'w-5 h-5')}
-                </div>
-                <h3
-                  className={`font-semibold tracking-tight text-[var(--ink)] truncate ${
-                    isHero ? 'text-[19px]' : 'text-[22px]'
-                  }`}
-                >
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-[11px] bg-surface-muted border border-hairline flex items-center justify-center shrink-0">
+                  {renderAppIcon(profile.id, 'w-4 h-4')}
+                </span>
+                <h3 className="text-[1.25rem]/7 font-semibold tracking-[-0.02em] text-ink truncate">
                   {profile.name}
                 </h3>
               </div>
               <span
-                className={`px-2.5 py-1 rounded-full mono text-[10px] sm:text-[11px] font-semibold shrink-0 ${
+                className={`px-2.5 py-0.5 rounded-full mono text-[11px] font-medium shrink-0 ${
                   hasDraft && !isTested
-                    ? 'bg-[var(--waitw)] text-[var(--waitt)]'
-                    : 'bg-[var(--okw)] text-[var(--okt)]'
+                    ? 'bg-[color-mix(in_oklch,var(--vivid-orange)_16%,transparent)] text-[var(--vivid-orange)]'
+                    : 'bg-[color-mix(in_oklch,var(--vivid-green)_15%,transparent)] text-[var(--vivid-green)]'
                 }`}
               >
                 {hasDraft ? t.cardBadgeWithDraft : t.cardBadge}
               </span>
             </div>
 
-            {/* Shaded Profile Job Box */}
-            <div className={`rounded-2xl bg-[var(--slot)] border border-[var(--line)] mb-4 ${isHero ? 'p-3.5' : 'p-4 mb-5'}`}>
-              <p className="mono text-[10px] tracking-[0.14em] uppercase text-[var(--t3)] mb-1">
-                {t.jobLabel}
-              </p>
-              <p className={`${isHero ? 'text-[13px]' : 'text-[14px]'} leading-relaxed text-[var(--t2)]`}>
-                {profile.jobText}
-              </p>
-            </div>
+            <p className="text-[0.875rem]/6 text-ink-secondary mb-4">{profile.jobText}</p>
 
-            {/* Interactive Rules List */}
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <p className="mono text-[10px] tracking-[0.14em] uppercase text-[var(--t3)]">
+            {/* Hairline Rules List */}
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="mono text-[10px] uppercase tracking-[0.12em] text-ink-tertiary">
                 {t.timelineLabel}
-              </p>
-              <span className="mono text-[10px] text-[var(--t3)] truncate hidden sm:inline">
+              </span>
+              <span className="mono text-[10px] text-ink-tertiary hidden sm:inline">
                 {t.liveClickHint}
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {profile.rules.map((rule) => {
                 const isFired = triggered?.app === profile.id && triggered.key === rule.key;
                 return (
@@ -240,31 +277,17 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
                     key={rule.key}
                     type="button"
                     onClick={() => triggerRule(rule.key, rule.feedback)}
-                    className={`w-full text-left rounded-2xl px-3.5 ${
-                      isHero ? 'py-2.5' : 'py-3'
-                    } flex items-center justify-between gap-2.5 border transition-all ${
+                    className={`w-full text-left rounded-[12px] px-3 py-2.5 flex items-center justify-between gap-2.5 border transition-colors ${
                       isFired
-                        ? 'bg-[var(--okw)] border-[rgba(40,200,64,0.45)] scale-[1.01]'
-                        : 'bg-[var(--bg)] border-[var(--line)] hover:border-[var(--lavr)]'
+                        ? 'bg-[color-mix(in_oklch,var(--vivid-green)_12%,var(--surface))] border-[var(--vivid-green)]'
+                        : 'bg-surface-muted/70 border-hairline hover:bg-surface-muted'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="mono text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--line2)] text-[var(--ink)] shrink-0"
-                        style={isFired ? { borderColor: profile.accent } : undefined}
-                      >
-                        {rule.key}
-                      </span>
-                      <span
-                        className={`${
-                          isHero ? 'text-[13px]' : 'text-[14px]'
-                        } text-[var(--ink)] truncate`}
-                      >
-                        {rule.action}
-                      </span>
+                      <kbd className="kbd shrink-0">{rule.key}</kbd>
+                      <span className="text-[0.875rem] text-ink truncate">{rule.action}</span>
                     </div>
-                    <span className="mono text-[11px] font-medium text-[var(--okt)] shrink-0 flex items-center gap-1">
-                      {isFired && <span className="w-1.5 h-1.5 rounded-full bg-[#28c840]" aria-hidden="true" />}
+                    <span className="mono text-[11px] font-medium text-[var(--vivid-green)] shrink-0">
                       {rule.status}
                     </span>
                   </button>
@@ -275,35 +298,24 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
                 {hasDraft && (
                   <motion.button
                     type="button"
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18 }}
                     onClick={() => triggerRule(profile.draftRule.key, profile.draftRule.feedback)}
-                    className={`w-full text-left rounded-2xl px-3.5 ${
-                      isHero ? 'py-2.5' : 'py-3'
-                    } flex items-center justify-between gap-2.5 border transition-all ${
+                    className={`w-full text-left rounded-[12px] px-3 py-2.5 flex items-center justify-between gap-2.5 border transition-colors ${
                       isTested
-                        ? 'bg-[var(--okw)] border-[rgba(40,200,64,0.38)]'
-                        : 'bg-[var(--waitw)] border-[rgba(254,188,46,0.42)]'
+                        ? 'bg-[color-mix(in_oklch,var(--vivid-green)_12%,var(--surface))] border-[var(--vivid-green)]'
+                        : 'bg-[color-mix(in_oklch,var(--vivid-orange)_12%,var(--surface))] border-[var(--vivid-orange)]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="mono text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--line2)] text-[var(--ink)] shrink-0">
-                        {profile.draftRule.key}
-                      </span>
-                      <span
-                        className={`${
-                          isHero ? 'text-[13px]' : 'text-[14px]'
-                        } text-[var(--ink)] truncate`}
-                      >
-                        {profile.draftRule.action}
-                      </span>
+                      <kbd className="kbd shrink-0">{profile.draftRule.key}</kbd>
+                      <span className="text-[0.875rem] text-ink truncate">{profile.draftRule.action}</span>
                     </div>
                     <span
-                      className={`mono text-[11px] font-semibold shrink-0 ${
-                        isTested ? 'text-[var(--okt)]' : 'text-[var(--waitt)]'
-                      }`}
+                      className="mono text-[11px] font-medium shrink-0"
+                      style={{ color: isTested ? 'var(--vivid-green)' : 'var(--vivid-orange)' }}
                     >
                       {isTested ? profile.rules[0].status : profile.draftRule.status}
                     </span>
@@ -312,25 +324,20 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Live Dispatch Feedback Banner */}
-            <div className="mt-3 min-h-[30px] flex items-center">
+            {/* Live Dispatch Feedback */}
+            <div className="mt-2.5 min-h-[26px] flex items-center">
               <AnimatePresence mode="wait">
-                {triggered && triggered.app === profile.id ? (
-                  <motion.div
+                {triggered && triggered.app === profile.id && (
+                  <motion.span
                     key={`${triggered.app}-${triggered.key}`}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16 }}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--okw)] border border-[rgba(40,200,64,0.3)] mono text-[11px] text-[var(--okt)] max-w-full"
+                    className="inline-flex items-center gap-1.5 mono text-[11px] text-[var(--vivid-green)]"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#28c840] shrink-0" aria-hidden="true" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--vivid-green)]" aria-hidden="true" />
                     <span className="truncate">{triggered.feedback}</span>
-                  </motion.div>
-                ) : (
-                  <span className="mono text-[10px] text-[var(--t3)] truncate sm:hidden">
-                    {t.liveClickHint}
-                  </span>
+                  </motion.span>
                 )}
               </AnimatePresence>
             </div>
@@ -338,20 +345,20 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
         </AnimatePresence>
       </div>
 
-      {/* Action Bar */}
-      <div className="mt-4 pt-4 border-t border-[var(--line)] space-y-3">
+      {/* Action Footer */}
+      <div className="mt-4 pt-4 border-t border-hairline space-y-2.5">
         {!hasDraft ? (
           <button
             type="button"
             onClick={addDraft}
-            className={`w-full ld-btn-secondary ${isHero ? 'h-10 text-xs' : 'h-12 text-sm'} justify-center gap-2`}
+            className="btn-panel w-full h-10 rounded-[12px] px-4 text-[0.875rem]"
           >
             <Plus className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
             <span className="truncate">{profile.draftRule.addPrompt}</span>
           </button>
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <p className="text-xs text-[var(--t2)] leading-snug">
+            <p className="text-xs text-ink-secondary leading-snug">
               {isTested ? profile.draftRule.testedNotice : profile.draftRule.draftNotice}
             </p>
             <div className="flex items-center gap-2 shrink-0">
@@ -359,21 +366,18 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
                 <button
                   type="button"
                   onClick={testDraft}
-                  className="ld-btn-primary h-9 px-3.5 text-xs"
+                  className="btn-solid h-8 rounded-[9px] px-3 text-xs"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.testButton}</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1 mono text-xs font-semibold text-[var(--okt)]">
-                  <Check className="w-3.5 h-3.5" />
-                </span>
+                <Check className="w-4 h-4 text-[var(--vivid-green)]" aria-hidden="true" />
               )}
               <button
                 type="button"
                 onClick={resetDemo}
-                className="ld-btn-secondary h-9 px-3 text-xs"
-                title={t.resetButton}
+                className="btn-panel h-8 rounded-[9px] px-3 text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t.resetButton}</span>
@@ -383,11 +387,11 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
         )}
 
         {brewFooter && (
-          <div className="flex items-center justify-end">
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={brewFooter.onCopy}
-              className="mono text-[11px] text-[var(--t3)] hover:text-[var(--ink)] flex items-center gap-1.5 transition-colors"
+              className="mono text-[11px] text-ink-tertiary hover:text-ink inline-flex items-center gap-1.5 transition-colors"
             >
               <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{brewFooter.label}</span>

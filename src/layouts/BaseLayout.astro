@@ -9,7 +9,6 @@ import {
 } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
 import { Navbar } from '../components/Navbar';
-import { StickyDownloadBar } from '../components/StickyDownloadBar';
 import { AnalyticsBootstrap } from '../components/AnalyticsBootstrap';
 import Footer from '../components/Footer.astro';
 
@@ -34,13 +33,13 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
-<html lang={meta.bcp47} dir={meta.dir} class="ld-th-light">
+<html lang={meta.bcp47} dir={meta.dir} class="motion-safe:scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fbfbfa" />
+    <meta name="theme-color" content="#f7f7f9" />
     <meta name="author" content="Koray Mersinli" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
@@ -78,16 +77,19 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- No-FOUC Theme Initialization (Light theme default) -->
+    <!-- No-FOUC Theme Initialization (Light default; supports light / dark / system) -->
     <script is:inline>
       (function () {
         try {
           var saved = localStorage.getItem('sideclick-theme');
-          var theme = saved === 'dark' ? 'dark' : 'light';
-          document.documentElement.classList.remove('ld-th-light', 'ld-th-dark');
-          document.documentElement.classList.add(theme === 'dark' ? 'ld-th-dark' : 'ld-th-light');
+          var mode = saved === 'dark' || saved === 'system' || saved === 'light' ? saved : 'light';
+          var isDark =
+            mode === 'dark' ||
+            (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.themeMode = mode;
           var tc = document.querySelector('meta[name="theme-color"]');
-          if (tc) tc.setAttribute('content', theme === 'dark' ? '#111216' : '#fbfbfa');
+          if (tc) tc.setAttribute('content', isDark ? '#121216' : '#f7f7f9');
         } catch (e) {}
       })();
     </script>
@@ -97,7 +99,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
 
-    <!-- Optional Privacy-First Cloudflare Web Analytics (zero Firebase, zero cookies) -->
+    <!-- Optional Privacy-First Cloudflare Web Analytics -->
     {cfAnalyticsToken && (
       <script
         defer
@@ -106,10 +108,10 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       />
     )}
   </head>
-  <body class="ld-pg min-h-screen flex flex-col">
+  <body class="min-h-dvh flex flex-col bg-canvas text-ink">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--inv)] focus:text-[var(--invt)]"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-solid focus:text-on-solid"
     >
       Skip to content
     </a>
@@ -122,6 +124,5 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
 
     <Footer locale={locale} route={route} t={t} />
-    <StickyDownloadBar client:idle label={t.heroLight.primaryCta} />
   </body>
 </html>

@@ -1,596 +1,637 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  AppWindow,
-  ArrowLeftRight,
-  Check,
-  Copy,
-  Cpu,
-  HardDrive,
-  Keyboard,
-  LayoutGrid,
-  MousePointerClick,
-  Sparkles,
-  SunMedium,
-  Type,
-} from 'lucide-react';
+import { Check, Copy, EyeOff, Flashlight, Pause, Play, Sun } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
 import { trackEvent } from '../lib/analytics';
+import { PerAppProfileDemo } from './PerAppProfileDemo';
 
 interface InteractiveSuiteBentoProps {
   t: SiteTranslations['suite'];
+  automations: SiteTranslations['automations'];
+  steps: SiteTranslations['heroLight']['steps'];
 }
 
-type PillarKey = 'input' | 'windows' | 'text';
-type WindowLayoutKey = 'halves' | 'thirds' | 'todo' | 'stage';
+type LayoutKey = 'halves' | 'thirds' | 'todo' | 'stage';
+type TextSampleKey = 'color' | 'currency' | 'words';
 
-const KEY_ORDER: Array<{ id: string; colorClass: string; span?: string }> = [
-  { id: 'Esc', colorClass: 'ld-key-coral' },
-  { id: 'M4', colorClass: '' },
-  { id: 'M5', colorClass: '' },
-  { id: 'Fn', colorClass: 'ld-key-lav' },
-  { id: 'M3', colorClass: 'ld-key-amber', span: 'col-span-2' },
-  { id: '120Hz', colorClass: 'ld-key-ok', span: 'col-span-2' },
-];
+const KEYCAPS = ['M3', 'M4', 'M5', 'Fn', 'Esc', '120Hz'] as const;
+const LAYOUT_ORDER: LayoutKey[] = ['halves', 'thirds', 'todo', 'stage'];
 
-export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t }) => {
-  const [activeChip, setActiveChip] = useState(0);
-  const [activePillar, setActivePillar] = useState<PillarKey>('input');
-  const [activeKey, setActiveKey] = useState<string>('M3');
-  const [winLayout, setWinLayout] = useState<WindowLayoutKey>('halves');
-  const [activeToken, setActiveToken] = useState<'color' | 'currency' | 'words'>('color');
-  const [copiedTextBar, setCopiedTextBar] = useState(false);
-  const [toggles, setToggles] = useState({ awake: true, dock: false, flash: false });
+export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
+  t,
+  automations,
+  steps,
+}) => {
+  /* Card 1: Input & Keycap preview */
+  const [clickSlot, setClickSlot] = useState<'single' | 'double' | 'hold'>('single');
+  const [activeKey, setActiveKey] = useState<string>('M4');
 
-  const copyTextBarOutput = async (val: string) => {
+  /* Card 3: Text Bar live selection */
+  const [selectedSample, setSelectedSample] = useState<TextSampleKey>('color');
+  const [copiedText, setCopiedText] = useState(false);
+
+  /* Card 4: Quick system toggles */
+  const [sysToggles, setSysToggles] = useState({ awake: true, dock: false, light: false });
+
+  /* Section 2: Full-width Window Manager Stage (auto-animated like Clove, pausable) */
+  const [layout, setLayout] = useState<LayoutKey>('halves');
+  const [winPaused, setWinPaused] = useState(false);
+
+  useEffect(() => {
+    if (winPaused) return;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq?.matches) return;
+    const id = window.setInterval(() => {
+      setLayout((curr) => {
+        const idx = LAYOUT_ORDER.indexOf(curr);
+        return LAYOUT_ORDER[(idx + 1) % LAYOUT_ORDER.length];
+      });
+    }, 4600);
+    return () => window.clearInterval(id);
+  }, [winPaused]);
+
+  const sampleMeta: Record<
+    TextSampleKey,
+    { label: string; copyValue: string; accent: string }
+  > = {
+    color: {
+      label: t.pillars.text.colorChip,
+      copyValue: t.pillars.text.colorCopyValue,
+      accent: '#6D4AFF',
+    },
+    currency: {
+      label: t.pillars.text.currencyChip,
+      copyValue: t.pillars.text.currencyCopyValue,
+      accent: '#28c840',
+    },
+    words: {
+      label: t.pillars.text.wordsChip,
+      copyValue: t.pillars.text.wordsCopyValue,
+      accent: '#3b82f6',
+    },
+  };
+
+  const handleCopyTextSample = async () => {
     try {
-      await navigator.clipboard.writeText(val);
-      setCopiedTextBar(true);
-      trackEvent('suite_text_bar_copied', { token: activeToken });
-      setTimeout(() => setCopiedTextBar(false), 1600);
+      await navigator.clipboard.writeText(sampleMeta[selectedSample].copyValue);
+      setCopiedText(true);
+      trackEvent('text_bar_demo_copied', { sample: selectedSample });
+      setTimeout(() => setCopiedText(false), 1600);
     } catch {
       // ignore
     }
   };
 
-  const pillarKeys: PillarKey[] = ['input', 'windows', 'text'];
-
-  const renderPillarIcon = (key: PillarKey) => {
-    if (key === 'input') return <MousePointerClick className="w-6 h-6" />;
-    if (key === 'windows') return <LayoutGrid className="w-6 h-6" />;
-    return <Type className="w-6 h-6" />;
+  const handleKeyPress = (k: string) => {
+    setActiveKey(k);
+    trackEvent('suite_keycap_pressed', { key: k, slot: clickSlot });
   };
 
+  const layouts: Array<{ key: LayoutKey; label: string }> = [
+    { key: 'halves', label: t.pillars.windows.layouts.halves },
+    { key: 'thirds', label: t.pillars.windows.layouts.thirds },
+    { key: 'todo', label: t.pillars.windows.layouts.todo },
+    { key: 'stage', label: t.pillars.windows.layouts.stage },
+  ];
+
   return (
-    <section id="suite" className="py-10">
-      <div className="ld-fit ld-dark-scope px-4 sm:px-8 py-20 sm:py-28">
-        <div className="text-center max-w-[780px] mx-auto mb-14">
-          <h2 className="ld-h2 text-[#f2f3f7]">{t.h2}</h2>
-          <p className="mt-5 text-[17px] sm:text-[19px] leading-relaxed text-[rgba(242,243,247,0.72)]">
+    <>
+      {/* =================================================================
+          SECTION 1: Exact Clove Asymmetric 6-Column Bento (#agents style)
+         ================================================================= */}
+      <section id="suite" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="max-w-2xl">
+          <h2 className="max-w-[22ch] text-[2rem]/[1.12] sm:text-[3rem]/[1.06] display tracking-[-0.042em] text-balance text-ink">
+            {t.h2}
+          </h2>
+          <p className="mt-3 text-[1.0625rem]/7 text-pretty text-ink-secondary">
             {t.subtitle}
           </p>
         </div>
 
-        {/* 5-Column Flow Diagram (Graphyn 1-1 with marching-ants bezier wires) */}
-        <div className="ld-stage mb-12">
-          {/* Left clickable chips */}
-          <div className="flex flex-wrap lg:flex-col gap-2.5 justify-center">
-            {t.leftChips.map((label, idx) => {
-              const selected = activeChip === idx;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => {
-                    setActiveChip(idx);
-                    trackEvent('suite_chip_selected', { chip_index: idx, chip_label: label });
-                  }}
-                  className={`ld-glass h-[54px] px-4 rounded-full flex items-center gap-3 text-left text-[14px] font-medium transition-all ${
-                    selected
-                      ? 'border-[rgba(200,192,255,0.5)] bg-[rgba(139,110,255,0.16)] text-white'
-                      : 'text-[rgba(242,243,247,0.8)] hover:text-white'
-                  }`}
-                >
-                  <span
-                    className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                    style={{ background: selected ? '#8b6eff' : 'rgba(255,255,255,0.1)' }}
-                    aria-hidden="true"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-white" />
-                  </span>
-                  <span className="truncate">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Left Bezier Wires */}
-          <svg
-            viewBox="0 0 120 260"
-            preserveAspectRatio="none"
-            className="ld-wires w-full h-[250px]"
-            aria-hidden="true"
-          >
-            {[35, 98, 162, 225].map((y, idx) => (
-              <path
-                key={y}
-                d={`M0 ${y} C60 ${y}, 60 130, 120 130`}
-                fill="none"
-                stroke={activeChip === idx ? '#c8c0ff' : 'rgba(255,255,255,0.14)'}
-                strokeWidth={activeChip === idx ? 2.2 : 1.2}
-                className={activeChip === idx ? 'ld-ants' : undefined}
-              />
-            ))}
-          </svg>
-
-          {/* Center Hub (Official SideClick AppIcon — NO custom mascot) */}
-          <div className="flex flex-col items-center justify-center text-center mx-auto">
-            <div className="relative w-[176px] h-[176px] rounded-full border border-dashed border-[rgba(200,192,255,0.4)] flex items-center justify-center bg-[rgba(109,74,255,0.08)]">
-              <div
-                className="w-[144px] h-[144px] rounded-full border border-[rgba(255,255,255,0.08)] absolute ld-spin"
-                style={{ borderTopColor: 'rgba(139,110,255,0.75)' }}
-                aria-hidden="true"
-              />
-              <img
-                src="/brand/app-icon-256.webp"
-                alt="SideClick Engine"
-                width={88}
-                height={88}
-                className="rounded-[22px] shadow-2xl ld-floaty"
-              />
-            </div>
-            <p className="mt-4 text-[16px] font-semibold text-white">{t.hubTitle}</p>
-            <p className="mono text-[11px] text-[#8f96a6] mt-0.5">{t.hubSubtitle}</p>
-          </div>
-
-          {/* Right Bezier Wires */}
-          <svg
-            viewBox="0 0 120 260"
-            preserveAspectRatio="none"
-            className="ld-wires w-full h-[250px]"
-            aria-hidden="true"
-          >
-            {pillarKeys.map((key, idx) => {
-              const ys = [46, 130, 214];
-              const y = ys[idx];
-              const active = activePillar === key;
-              return (
-                <path
-                  key={key}
-                  d={`M0 130 C60 130, 60 ${y}, 120 ${y}`}
-                  fill="none"
-                  stroke={active ? '#c8c0ff' : 'rgba(255,255,255,0.14)'}
-                  strokeWidth={active ? 2.4 : 1.2}
-                  className={active ? 'ld-ants' : undefined}
-                />
-              );
-            })}
-          </svg>
-
-          {/* Right Pillar Tabs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
-            {pillarKeys.map((key) => {
-              const p = t.pillars[key];
-              const active = activePillar === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setActivePillar(key);
-                    trackEvent('suite_pillar_selected', { pillar: key });
-                  }}
-                  className={`rounded-[24px] p-4 min-h-[92px] text-left flex items-start gap-3.5 transition-all border ${
-                    active
-                      ? 'bg-[rgba(139,110,255,0.14)] border-[rgba(200,192,255,0.48)] shadow-[0_12px_30px_-14px_rgba(109,74,255,0.45)]'
-                      : 'bg-[rgba(255,255,255,0.03)] border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)]'
-                  }`}
-                >
-                  <span
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                      active ? 'bg-[#8b6eff] text-white' : 'bg-[rgba(255,255,255,0.08)] text-[#c8c0ff]'
-                    }`}
-                  >
-                    {renderPillarIcon(key)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[16px] font-semibold text-white">{p.title}</span>
-                    <span className="block text-[13px] text-[#a6adbd] mt-0.5 leading-snug">{p.desc}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Interactive Detail Panel */}
-        <div className="ld-glass ld-fit-panel">
-          <AnimatePresence mode="wait" initial={false}>
-            {activePillar === 'input' && (
-              <motion.div
-                key="pillar-input"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-              >
-                <div className="lg:col-span-6">
-                  <span className="mono text-[11px] uppercase tracking-[0.18em] text-[#c8c0ff]">
-                    {t.pillars.input.eyebrow}
-                  </span>
-                  <h3 className="ld-h3 text-white mt-3">{t.pillars.input.panelTitle}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#b2b7c4]">
-                    {t.pillars.input.panelBody}
-                  </p>
-
-                  {/* Live Binding Card */}
-                  <div className="mt-6 rounded-[24px] bg-[#1b1d24] border border-[rgba(255,255,255,0.1)] p-5">
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-2 mono text-xs text-[#4ade80]">
-                        <span className="w-2 h-2 rounded-full bg-[#4ade80] ld-breath" />
-                        {activeKey}
-                      </span>
-                      <div className="flex gap-1.5">
-                        {[t.pillars.input.slotSingle, t.pillars.input.slotDouble, t.pillars.input.slotHold].map(
-                          (slot, i) => (
-                            <span
-                              key={slot}
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                                i === 0
-                                  ? 'bg-[rgba(139,110,255,0.22)] text-[#c8c0ff]'
-                                  : 'bg-[rgba(255,255,255,0.06)] text-[#8f96a6]'
-                              }`}
-                            >
-                              {slot}
-                            </span>
-                          )
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-[16px] font-medium text-white">
-                      {t.pillars.input.keyBindings[activeKey] ?? ''}
-                    </p>
-                    <p className="mono text-[11px] text-[#8f96a6] mt-2">{t.pillars.input.keysHint}</p>
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-6 gap-6">
+          {/* Row 1 Left (col-span-4): Lilac Wallpaper + Dark macOS Button Remapper Window */}
+          <div className="lg:col-span-4 wallpaper wall-lilac rounded-panel shadow-card p-6 sm:p-8 flex flex-col justify-between min-h-[450px] sm:min-h-[500px]">
+            {/* Floating dark macOS window (mirrors Clove's Welcome.tsx code card) */}
+            <div className="w-full max-w-[540px] mx-auto my-auto py-3">
+              <div className="rounded-[16px] bg-[#16171d] text-white shadow-window border border-white/10 overflow-hidden font-app">
+                {/* Window titlebar */}
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-[#1d1f27]">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
                   </div>
-                </div>
-
-                {/* -3deg Tilted Cream 3D Mechanical Keycap Board */}
-                <div className="lg:col-span-6 flex justify-center">
-                  <div className="ld-kbd-board w-full max-w-[390px]">
-                    <div className="flex items-center justify-between mb-3 px-1">
-                      <span className="mono text-[11px] font-semibold uppercase tracking-wider text-[#555]">
-                        SideClick Deck
-                      </span>
-                      <Keyboard className="w-4 h-4 text-[#14161b]" aria-hidden="true" />
-                    </div>
-                    <div className="grid grid-cols-4 gap-3">
-                      {KEY_ORDER.map((k) => (
-                        <button
-                          key={k.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveKey(k.id);
-                            trackEvent('suite_keycap_clicked', { key: k.id });
-                          }}
-                          data-pressed={activeKey === k.id ? 'true' : undefined}
-                          className={`ld-key h-[74px] text-[15px] ${k.colorClass} ${k.span ?? ''}`}
-                        >
-                          <span>{k.id}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {activePillar === 'windows' && (
-              <motion.div
-                key="pillar-windows"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-              >
-                <div className="lg:col-span-5">
-                  <span className="mono text-[11px] uppercase tracking-[0.18em] text-[#c8c0ff]">
-                    {t.pillars.windows.eyebrow}
-                  </span>
-                  <h3 className="ld-h3 text-white mt-3">{t.pillars.windows.panelTitle}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#b2b7c4]">
-                    {t.pillars.windows.panelBody}
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {(['halves', 'thirds', 'todo', 'stage'] as WindowLayoutKey[]).map((lk) => (
+                  <span className="mono text-[11px] text-white/60">{t.pillars.input.eyebrow}</span>
+                  <div className="inline-flex rounded-[7px] bg-white/10 p-0.5 text-[10px]">
+                    {(['single', 'double', 'hold'] as const).map((slot) => (
                       <button
-                        key={lk}
+                        key={slot}
                         type="button"
-                        onClick={() => {
-                          setWinLayout(lk);
-                          trackEvent('suite_window_layout_selected', { layout: lk });
-                        }}
-                        className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                          winLayout === lk
-                            ? 'bg-[#8b6eff] border-[#c8c0ff] text-white'
-                            : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[#d5d9e2] hover:bg-[rgba(255,255,255,0.1)]'
+                        onClick={() => setClickSlot(slot)}
+                        className={`px-2 py-0.5 rounded-[5px] font-medium transition-colors ${
+                          clickSlot === slot ? 'bg-white text-[#111216]' : 'text-white/65 hover:text-white'
                         }`}
                       >
-                        {t.pillars.windows.layouts[lk]}
+                        {slot === 'single'
+                          ? t.pillars.input.slotSingle
+                          : slot === 'double'
+                            ? t.pillars.input.slotDouble
+                            : t.pillars.input.slotHold}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Live Desktop Window Simulator */}
-                <div className="lg:col-span-7">
-                  <div className="rounded-[24px] bg-[#0d0e12] border border-[rgba(255,255,255,0.14)] p-4 h-[290px] flex flex-col">
-                    <div className="flex items-center gap-1.5 mb-3 px-1">
+                {/* Interactive keycaps inside window */}
+                <div className="p-4 sm:p-5">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {KEYCAPS.map((key) => {
+                      const pressed = activeKey === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => handleKeyPress(key)}
+                          className={`h-12 rounded-[11px] mono text-[12px] font-semibold border transition-all ${
+                            pressed
+                              ? 'bg-[#6d4aff] border-[#9d85ff] text-white shadow-[0_0_20px_-4px_rgba(109,74,255,0.8)] scale-[0.98]'
+                              : 'bg-white/[0.06] border-white/12 text-white/85 hover:bg-white/[0.12]'
+                          }`}
+                        >
+                          {key}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Active binding readout */}
+                  <div className="mt-4 rounded-[11px] bg-white/[0.05] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="mono text-[10px] uppercase tracking-wider text-white/45 block">
+                        {activeKey} ·{' '}
+                        {clickSlot === 'single'
+                          ? t.pillars.input.slotSingle
+                          : clickSlot === 'double'
+                            ? t.pillars.input.slotDouble
+                            : t.pillars.input.slotHold}
+                      </span>
+                      <p className="text-[13px] text-white/95 truncate mt-0.5">
+                        {t.pillars.input.keyBindings[activeKey]}
+                      </p>
+                    </div>
+                    <span className="mono text-[10.5px] text-[#4ade80] shrink-0">
+                      {t.pillars.input.actionDone}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Clove Card Caption */}
+            <div className="pt-4">
+              <h3 className="text-[1.3125rem]/7 font-semibold tracking-[-0.022em] text-[var(--wall-ink)]">
+                {t.pillars.input.panelTitle}
+              </h3>
+              <p className="mt-1.5 text-[0.9375rem]/6 text-[var(--wall-ink-secondary)] max-w-[54ch]">
+                {t.pillars.input.panelBody}
+              </p>
+            </div>
+          </div>
+
+          {/* Row 1 Right (col-span-2): Rose Wallpaper + Floating Dark Glass Per-App Profiles HUD */}
+          <div className="lg:col-span-2 wallpaper wall-rose rounded-panel shadow-card p-6 sm:p-7 flex flex-col justify-between min-h-[430px] sm:min-h-[500px]">
+            <div className="my-auto py-2">
+              <PerAppProfileDemo t={automations} variant="compact" />
+            </div>
+
+            <div className="pt-4">
+              <h3 className="text-[1.3125rem]/7 font-semibold tracking-[-0.022em] text-[var(--wall-ink)]">
+                {automations.h2Line1} {automations.h2Line2}
+              </h3>
+              <p className="mt-1.5 text-[0.9375rem]/6 text-[var(--wall-ink-secondary)]">
+                {automations.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Row 2 Left (col-span-2): Mint Wallpaper + Floating Notes & Liquid Glass Text Bar */}
+          <div className="lg:col-span-2 wallpaper wall-mint rounded-panel shadow-card p-6 sm:p-7 flex flex-col justify-between min-h-[410px]">
+            <div className="my-auto space-y-3">
+              {/* Floating Liquid Glass Text Bar Popover */}
+              <div className="black-glass rounded-[14px] px-3 py-2 flex items-center justify-between gap-2 font-app">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: sampleMeta[selectedSample].accent }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11.5px] font-medium text-white truncate">
+                    {sampleMeta[selectedSample].label}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyTextSample}
+                  className="px-2 py-0.5 rounded-[7px] bg-white/15 hover:bg-white/25 text-[11px] font-medium text-white inline-flex items-center gap-1 shrink-0 transition-colors"
+                >
+                  {copiedText ? (
+                    <Check className="w-3 h-3 text-[#4ade80]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                  )}
+                  <span>{copiedText ? t.pillars.text.copiedAction : t.pillars.text.copyAction}</span>
+                </button>
+              </div>
+
+              {/* Crisp macOS Notes Window */}
+              <div className="rounded-[15px] bg-white text-[#18181b] shadow-window p-3.5 font-app">
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <span className="w-2 h-2 rounded-full bg-[#ff5f57]" />
+                  <span className="w-2 h-2 rounded-full bg-[#febc2e]" />
+                  <span className="w-2 h-2 rounded-full bg-[#28c840]" />
+                  <span className="ml-1.5 text-[11px] text-[#71717a] truncate">
+                    {t.pillars.text.editorHeader}
+                  </span>
+                </div>
+                <p className="text-[13px]/6 text-[#27272a]">
+                  {t.pillars.text.sentenceParts.beforeColor}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSample('color')}
+                    className={`px-1.5 py-0.5 rounded-[5px] mono text-[11.5px] font-semibold transition-colors ${
+                      selectedSample === 'color'
+                        ? 'bg-[#6d4aff] text-white'
+                        : 'bg-[#6d4aff]/15 text-[#5b38ee] hover:bg-[#6d4aff]/25'
+                    }`}
+                  >
+                    {t.pillars.text.sampleColor}
+                  </button>
+                  {t.pillars.text.sentenceParts.betweenColorAndCurrency}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSample('currency')}
+                    className={`px-1.5 py-0.5 rounded-[5px] font-semibold transition-colors ${
+                      selectedSample === 'currency'
+                        ? 'bg-[#16a34a] text-white'
+                        : 'bg-[#16a34a]/15 text-[#15803d] hover:bg-[#16a34a]/25'
+                    }`}
+                  >
+                    {t.pillars.text.sampleCurrency}
+                  </button>
+                  {t.pillars.text.sentenceParts.betweenCurrencyAndWords}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSample('words')}
+                    className={`px-1.5 py-0.5 rounded-[5px] font-semibold transition-colors ${
+                      selectedSample === 'words'
+                        ? 'bg-[#2563eb] text-white'
+                        : 'bg-[#2563eb]/15 text-[#1d4ed8] hover:bg-[#2563eb]/25'
+                    }`}
+                  >
+                    {t.pillars.text.sampleWords}
+                  </button>
+                  {t.pillars.text.sentenceParts.afterWords}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <h3 className="text-[1.3125rem]/7 font-semibold tracking-[-0.022em] text-[var(--wall-ink)]">
+                {t.pillars.text.title}
+              </h3>
+              <p className="mt-1.5 text-[0.9375rem]/6 text-[var(--wall-ink-secondary)]">
+                {t.pillars.text.panelTitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Row 2 Right (col-span-4): Clove Soft Violet Surface Card (mirrors Notch or no notch) */}
+          <div className="lg:col-span-4 wall-card-surface rounded-panel p-6 sm:p-8 flex flex-col justify-between min-h-[410px]">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <h3 className="text-[1.3125rem]/7 font-semibold tracking-[-0.022em] text-ink">
+                  {t.hubTitle} · {t.hubSubtitle}
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {t.leftChips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="px-2.5 py-1 rounded-full bg-surface text-ink-secondary text-[12px] font-medium shadow-card"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive System Tools Mini Toggles */}
+              <div className="inline-flex flex-wrap gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSysToggles((s) => ({ ...s, awake: !s.awake }))}
+                  className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    sysToggles.awake ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.pillars.text.keepAwake}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSysToggles((s) => ({ ...s, dock: !s.dock }))}
+                  className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    sysToggles.dock ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
+                  }`}
+                >
+                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.pillars.text.hideDock}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSysToggles((s) => ({ ...s, light: !s.light }))}
+                  className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    sysToggles.light ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
+                  }`}
+                >
+                  <Flashlight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.pillars.text.flashlight}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 3-Step Native Onboarding Mini-Screens */}
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {steps.map((step, idx) => (
+                <div
+                  key={step.title}
+                  className="panel rounded-[18px] p-4 flex flex-col justify-between gap-2"
+                >
+                  <span className="mono text-[11px] font-semibold text-[var(--accent)]">
+                    0{idx + 1}
+                  </span>
+                  <div>
+                    <p className="text-[0.9375rem]/5 font-semibold text-ink">{step.title}</p>
+                    <p className="mt-1 text-[0.8125rem]/5 text-ink-secondary">{step.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================
+          SECTION 2: Exact Clove Full-Width Window Manager Stage (#windows)
+         ================================================================= */}
+      <section id="windows" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="max-w-2xl">
+          <h2 className="max-w-[22ch] text-[2rem]/[1.12] sm:text-[3rem]/[1.06] display tracking-[-0.042em] text-balance text-ink">
+            {t.pillars.windows.panelTitle}
+          </h2>
+          <p className="mt-3 text-[1.0625rem]/7 text-pretty text-ink-secondary">
+            <kbd className="kbd mr-1">⌃</kbd>
+            <kbd className="kbd mr-1">⌥</kbd>
+            <kbd className="kbd mr-2">←</kbd>
+            {t.pillars.windows.panelBody}
+          </p>
+        </div>
+
+        {/* Full-Width Interactive Tiling Stage */}
+        <div className="mt-8 wallpaper rounded-panel shadow-card p-5 sm:p-8 lg:p-10">
+          {/* Top-center Clove Layout Selector Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div className="black-glass rounded-full p-1 inline-flex flex-wrap gap-1">
+              {layouts.map((item) => {
+                const active = layout === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      setLayout(item.key);
+                      trackEvent('window_layout_previewed', { layout: item.key });
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors ${
+                      active
+                        ? 'bg-white text-[#111216] shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 text-white/90 mono text-[11px] backdrop-blur-md">
+                <span>{t.pillars.windows.eyebrow}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setWinPaused((p) => !p)}
+                aria-label={winPaused ? 'Play window layout cycle' : 'Pause window layout cycle'}
+                title={winPaused ? 'Play' : 'Pause'}
+                className="size-8 rounded-full bg-black/25 hover:bg-black/40 text-white backdrop-blur-md inline-flex items-center justify-center transition-colors border border-white/15"
+              >
+                {winPaused ? (
+                  <Play className="w-3 h-3 translate-x-[0.5px]" fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Pause className="w-3 h-3" fill="currentColor" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Animated macOS Windows Simulation (exact Clove multi-window style) */}
+          <div className="min-h-[280px] sm:min-h-[340px] flex items-center justify-center font-app">
+            <AnimatePresence mode="wait">
+              {layout === 'halves' && (
+                <motion.div
+                  key="halves"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                  className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+                  <div className="rounded-[15px] bg-white text-[#18181b] shadow-window overflow-hidden h-[250px] sm:h-[310px] flex flex-col">
+                    <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-b border-black/5">
                       <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
                       <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
                       <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
-                      <span className="mono text-[10px] text-[#8f96a6] ml-auto">macOS Studio Preview</span>
+                      <span className="mx-auto text-[11px] text-[#71717a] mono">localhost:4321</span>
                     </div>
-                    <div className="flex-1 relative">
-                      {winLayout === 'halves' && (
-                        <div className="grid grid-cols-2 gap-3 h-full">
-                          <motion.div layout className="rounded-2xl bg-[rgba(139,110,255,0.22)] border border-[rgba(200,192,255,0.45)] p-4 flex flex-col justify-between">
-                            <span className="mono text-xs text-[#c8c0ff]">Figma</span>
-                            <AppWindow className="w-6 h-6 text-[#c8c0ff]/70" />
-                          </motion.div>
-                          <motion.div layout className="rounded-2xl bg-[rgba(74,222,128,0.16)] border border-[rgba(74,222,128,0.4)] p-4 flex flex-col justify-between">
-                            <span className="mono text-xs text-[#4ade80]">Browser</span>
-                            <AppWindow className="w-6 h-6 text-[#4ade80]/70" />
-                          </motion.div>
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-lg font-semibold tracking-tight">SideClick Studio</p>
+                        <p className="text-xs text-[#71717a] mt-1">Left Half · 50% width</p>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2.5">
+                        <div className="h-24 rounded-[10px] bg-gradient-to-br from-[#f6a9d6] to-[#c4b5fd]" />
+                        <div className="h-24 rounded-[10px] bg-gradient-to-br from-[#7ea3ff] to-[#60a5fa]" />
+                        <div className="h-24 rounded-[10px] bg-gradient-to-br from-[#6ee7b7] to-[#60a5fa]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[15px] bg-[#16171d] text-white shadow-window overflow-hidden h-[250px] sm:h-[310px] flex flex-col border border-white/10">
+                    <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-b border-white/10">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+                      <span className="mx-auto text-[11px] text-white/55 mono">WindowSnap.swift</span>
+                    </div>
+                    <pre className="p-5 mono text-[12px]/6 text-white/80 overflow-hidden">
+{`struct SnapZone {
+  let edge: ScreenEdge
+  let ratio: CGFloat = 0.5
+  let gap: CGFloat = 10
+
+  func apply(to window: AXWindow) {
+    window.animate(frame, curve: .spring)
+  }
+}`}
+                    </pre>
+                  </div>
+                </motion.div>
+              )}
+
+              {layout === 'thirds' && (
+                <motion.div
+                  key="thirds"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                  className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4"
+                >
+                  {[
+                    { title: 'Browser', sub: 'Left Third · 33%', dark: false },
+                    { title: 'Xcode / Editor', sub: 'Center Third · 33%', dark: true },
+                    { title: 'Notes', sub: 'Right Third · 33%', dark: false },
+                  ].map((win) => (
+                    <div
+                      key={win.title}
+                      className={`rounded-[15px] shadow-window overflow-hidden h-[220px] sm:h-[310px] flex flex-col ${
+                        win.dark
+                          ? 'bg-[#16171d] text-white border border-white/10'
+                          : 'bg-white text-[#18181b]'
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center gap-1.5 px-3.5 py-2.5 border-b ${
+                          win.dark ? 'border-white/10' : 'border-black/5'
+                        }`}
+                      >
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+                        <span className="ml-auto text-[11px] opacity-60 mono">{win.title}</span>
+                      </div>
+                      <div className="p-4 flex-1 flex flex-col justify-between">
+                        <span className="mono text-[11px] opacity-60">{win.sub}</span>
+                        <div className="space-y-2">
+                          <div className={`h-3 w-3/4 rounded-full ${win.dark ? 'bg-white/15' : 'bg-black/8'}`} />
+                          <div className={`h-3 w-1/2 rounded-full ${win.dark ? 'bg-white/10' : 'bg-black/5'}`} />
+                          <div className={`h-20 w-full rounded-[10px] mt-3 ${win.dark ? 'bg-white/[0.06]' : 'bg-black/[0.04]'}`} />
                         </div>
-                      )}
-                      {winLayout === 'thirds' && (
-                        <div className="grid grid-cols-3 gap-3 h-full">
-                          <motion.div layout className="rounded-2xl bg-[rgba(139,110,255,0.22)] border border-[rgba(200,192,255,0.45)] p-3 mono text-xs text-[#c8c0ff]">1/3</motion.div>
-                          <motion.div layout className="rounded-2xl bg-[rgba(245,184,65,0.18)] border border-[rgba(245,184,65,0.4)] p-3 mono text-xs text-[#f5b841]">1/3</motion.div>
-                          <motion.div layout className="rounded-2xl bg-[rgba(74,222,128,0.16)] border border-[rgba(74,222,128,0.4)] p-3 mono text-xs text-[#4ade80]">1/3</motion.div>
-                        </div>
-                      )}
-                      {winLayout === 'todo' && (
-                        <div className="grid grid-cols-12 gap-3 h-full">
-                          <motion.div layout className="col-span-9 rounded-2xl bg-[rgba(139,110,255,0.18)] border border-[rgba(200,192,255,0.4)] p-4 mono text-xs text-[#c8c0ff]">Main Workspace</motion.div>
-                          <motion.div layout className="col-span-3 rounded-2xl bg-[#f3ebdd] text-[#14161b] border-2 border-[#14161b] p-3 mono text-[11px] font-bold">Todo<br />Pinned</motion.div>
-                        </div>
-                      )}
-                      {winLayout === 'stage' && (
-                        <div className="flex flex-col gap-3 h-full">
-                          <motion.div layout className="flex-1 rounded-2xl bg-[rgba(139,110,255,0.22)] border border-[rgba(200,192,255,0.5)] p-4 flex items-center justify-center mono text-sm text-white">
-                            Active Hero Preview · Cmd+Tab Stage
-                          </motion.div>
-                          <div className="grid grid-cols-4 gap-2 h-14">
-                            {['Xcode', 'Arc', 'Figma', 'Finder'].map((app, i) => (
-                              <div
-                                key={app}
-                                className={`rounded-xl border flex items-center justify-center mono text-[11px] ${
-                                  i === 0
-                                    ? 'bg-[#8b6eff] border-white text-white'
-                                    : 'bg-[rgba(255,255,255,0.06)] border-[rgba(255,255,255,0.1)] text-[#b2b7c4]'
-                                }`}
-                              >
-                                {app}
-                              </div>
-                            ))}
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+
+              {layout === 'todo' && (
+                <motion.div
+                  key="todo"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                  className="w-full grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_260px] gap-4"
+                >
+                  <div className="rounded-[15px] bg-[#16171d] text-white shadow-window border border-white/10 h-[250px] sm:h-[310px] flex flex-col overflow-hidden">
+                    <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-b border-white/10">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+                      <span className="mx-auto text-[11px] text-white/55 mono">Main Workspace · 75%</span>
+                    </div>
+                    <div className="p-5 flex-1 flex items-center justify-center">
+                      <div className="w-full max-w-md space-y-2.5">
+                        <div className="h-3.5 w-2/3 rounded-full bg-white/20" />
+                        <div className="h-3 w-1/2 rounded-full bg-white/12" />
+                        <div className="h-28 rounded-[12px] bg-white/[0.06] border border-white/10 mt-4" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-[15px] bg-white text-[#18181b] shadow-window h-[250px] sm:h-[310px] flex flex-col overflow-hidden">
+                    <div className="flex items-center gap-1.5 px-3.5 py-2.5 border-b border-black/5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+                      <span className="ml-auto text-[11px] text-[#71717a] mono">Todo Lane</span>
+                    </div>
+                    <div className="p-4 space-y-2.5 text-[13px]">
+                      {['Buttons M3–M31', '120 Hz ProMotion', 'App Wheel haptics', 'Local-only .json'].map(
+                        (item, i) => (
+                          <div key={item} className="flex items-center gap-2">
+                            <span
+                              className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] ${
+                                i < 3 ? 'bg-[#28c840] text-white' : 'border border-black/20'
+                              }`}
+                            >
+                              {i < 3 ? '✓' : ''}
+                            </span>
+                            <span className={i < 3 ? 'text-[#18181b]' : 'text-[#71717a]'}>{item}</span>
                           </div>
-                        </div>
+                        )
                       )}
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
+                </motion.div>
+              )}
 
-            {activePillar === 'text' && (
-              <motion.div
-                key="pillar-text"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-              >
-                <div className="lg:col-span-6">
-                  <span className="mono text-[11px] uppercase tracking-[0.18em] text-[#c8c0ff]">
-                    {t.pillars.text.eyebrow}
-                  </span>
-                  <h3 className="ld-h3 text-white mt-3">{t.pillars.text.panelTitle}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#b2b7c4]">
-                    {t.pillars.text.panelBody}
-                  </p>
-
-                  {/* Realistic Mini macOS Notes Box + Floating Text Bar Popover */}
-                  <div className="mt-6">
-                    <div className="rounded-[20px] bg-[#0d0e12] border border-[rgba(255,255,255,0.14)] overflow-hidden shadow-lg">
-                      {/* Notes Title Bar */}
-                      <div className="flex items-center gap-1.5 px-4 py-2.5 bg-[rgba(255,255,255,0.03)] border-b border-[rgba(255,255,255,0.08)]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-                        <span className="mono text-[11px] text-[#8f96a6] ml-2 truncate">
-                          {t.pillars.text.editorHeader}
-                        </span>
-                      </div>
-
-                      {/* Note Body with Inline Clickable Selections */}
-                      <div className="px-4 py-4 sm:px-5 sm:py-5 text-[15px] sm:text-[16px] leading-[1.8] text-[#d5d9e2]">
-                        {t.pillars.text.sentenceParts.beforeColor}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveToken('color');
-                            setCopiedTextBar(false);
-                            trackEvent('suite_text_token_clicked', { token: 'color' });
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md mono text-[13px] sm:text-[14px] transition-all align-baseline ${
-                            activeToken === 'color'
-                              ? 'bg-[rgba(109,74,255,0.34)] ring-1 ring-[#c8c0ff] text-white'
-                              : 'bg-[rgba(109,74,255,0.16)] text-[#d9d4ff] underline decoration-dotted decoration-[#8b6eff] underline-offset-4 hover:bg-[rgba(109,74,255,0.26)]'
-                          }`}
-                        >
-                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#6D4AFF] shrink-0" aria-hidden="true" />
-                          <span>{t.pillars.text.sampleColor}</span>
-                        </button>
-                        {t.pillars.text.sentenceParts.betweenColorAndCurrency}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveToken('currency');
-                            setCopiedTextBar(false);
-                            trackEvent('suite_text_token_clicked', { token: 'currency' });
-                          }}
-                          className={`inline px-1.5 py-0.5 rounded-md mono text-[13px] sm:text-[14px] transition-all ${
-                            activeToken === 'currency'
-                              ? 'bg-[rgba(74,222,128,0.26)] ring-1 ring-[#4ade80] text-white'
-                              : 'bg-[rgba(74,222,128,0.12)] text-[#bef2cc] underline decoration-dotted decoration-[#4ade80] underline-offset-4 hover:bg-[rgba(74,222,128,0.2)]'
-                          }`}
-                        >
-                          {t.pillars.text.sampleCurrency}
-                        </button>
-                        {t.pillars.text.sentenceParts.betweenCurrencyAndWords}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveToken('words');
-                            setCopiedTextBar(false);
-                            trackEvent('suite_text_token_clicked', { token: 'words' });
-                          }}
-                          className={`inline px-1.5 py-0.5 rounded-md text-[14px] sm:text-[15px] font-medium transition-all ${
-                            activeToken === 'words'
-                              ? 'bg-[rgba(245,184,65,0.28)] ring-1 ring-[#f5b841] text-white'
-                              : 'bg-[rgba(245,184,65,0.12)] text-[#fde6a2] underline decoration-dotted decoration-[#f5b841] underline-offset-4 hover:bg-[rgba(245,184,65,0.2)]'
-                          }`}
-                        >
-                          “{t.pillars.text.sampleWords}”
-                        </button>
-                        {t.pillars.text.sentenceParts.afterWords}
-                      </div>
-                    </div>
-
-                    {/* Floating Connected Liquid Glass Text Bar Popover */}
-                    <div className="relative pt-2 pl-3 sm:pl-5">
-                      <span
-                        className="absolute top-[3px] left-8 sm:left-11 w-3 h-3 rotate-45 bg-[#1b1d24] border-l border-t border-[rgba(200,192,255,0.4)] z-10"
-                        aria-hidden="true"
-                      />
-                      <div className="relative inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#1b1d24] border border-[rgba(200,192,255,0.38)] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.8)] max-w-full">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(139,110,255,0.2)] text-[#c8c0ff] mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
-                          <Sparkles className="w-3 h-3" aria-hidden="true" />
-                          {t.pillars.text.barLabel}
-                        </span>
-
-                        <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] mono text-white min-w-0">
-                          {activeToken === 'color' && (
-                            <>
-                              <span className="w-3 h-3 rounded-full bg-[#6D4AFF] ring-1 ring-white/40 shrink-0" aria-hidden="true" />
-                              <span className="break-words">{t.pillars.text.colorChip}</span>
-                            </>
-                          )}
-                          {activeToken === 'currency' && (
-                            <>
-                              <ArrowLeftRight className="w-3.5 h-3.5 text-[#4ade80] shrink-0" aria-hidden="true" />
-                              <span className="break-words">{t.pillars.text.currencyChip}</span>
-                            </>
-                          )}
-                          {activeToken === 'words' && (
-                            <>
-                              <span className="text-[11px] font-bold px-1 rounded bg-[rgba(245,184,65,0.2)] text-[#f5b841] shrink-0">
-                                Aa
-                              </span>
-                              <span className="break-words">{t.pillars.text.wordsChip}</span>
-                            </>
-                          )}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            copyTextBarOutput(
-                              activeToken === 'color'
-                                ? t.pillars.text.colorCopyValue
-                                : activeToken === 'currency'
-                                  ? t.pillars.text.currencyCopyValue
-                                  : t.pillars.text.wordsCopyValue
-                            )
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[rgba(255,255,255,0.09)] hover:bg-[rgba(255,255,255,0.16)] border border-[rgba(255,255,255,0.14)] text-[11px] font-semibold text-white transition-colors shrink-0"
-                        >
-                          {copiedTextBar ? (
-                            <Check className="w-3 h-3 text-[#4ade80]" aria-hidden="true" />
-                          ) : (
-                            <Copy className="w-3 h-3 opacity-80" aria-hidden="true" />
-                          )}
-                          <span>{copiedTextBar ? t.pillars.text.copiedAction : t.pillars.text.copyAction}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Live System Tools Mini Card */}
-                <div className="lg:col-span-6">
-                  <div className="rounded-[24px] bg-[#1b1d24] border border-[rgba(255,255,255,0.1)] p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="mono text-[11px] tracking-wider uppercase text-[#c8c0ff]">
-                        {t.pillars.text.telemetryLabel}
+              {layout === 'stage' && (
+                <motion.div
+                  key="stage"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                  className="w-full max-w-3xl mx-auto"
+                >
+                  <div className="black-glass rounded-[22px] p-5 sm:p-6">
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+                      <span className="text-[13px] font-medium text-white">⌘ Tab · Stage Layout</span>
+                      <span className="mono text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-white/75">
+                        Fuzzy Search · 4 windows
                       </span>
-                      <span className="mono text-[11px] text-[#4ade80]">Local Only</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="rounded-2xl bg-[#23262f] p-3 border border-[rgba(255,255,255,0.06)]">
-                        <Cpu className="w-4 h-4 text-[#c8c0ff] mb-1.5" />
-                        <p className="mono text-lg font-semibold text-white">12%</p>
-                        <p className="text-[11px] text-[#8f96a6]">CPU</p>
-                      </div>
-                      <div className="rounded-2xl bg-[#23262f] p-3 border border-[rgba(255,255,255,0.06)]">
-                        <AppWindow className="w-4 h-4 text-[#4ade80] mb-1.5" />
-                        <p className="mono text-lg font-semibold text-white">9.4 GB</p>
-                        <p className="text-[11px] text-[#8f96a6]">Memory</p>
-                      </div>
-                      <div className="rounded-2xl bg-[#23262f] p-3 border border-[rgba(255,255,255,0.06)]">
-                        <HardDrive className="w-4 h-4 text-[#f5b841] mb-1.5" />
-                        <p className="mono text-lg font-semibold text-white">412 GB</p>
-                        <p className="text-[11px] text-[#8f96a6]">Disk Free</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {(
-                        [
-                          { key: 'awake', label: t.pillars.text.keepAwake },
-                          { key: 'dock', label: t.pillars.text.hideDock },
-                          { key: 'flash', label: t.pillars.text.flashlight },
-                        ] as const
-                      ).map((btn) => (
-                        <button
-                          key={btn.key}
-                          type="button"
-                          onClick={() => {
-                            const nextVal = !toggles[btn.key];
-                            setToggles((prev) => ({ ...prev, [btn.key]: nextVal }));
-                            trackEvent('suite_system_toggled', { toggle: btn.key, enabled: nextVal });
-                          }}
-                          className={`rounded-2xl py-2.5 px-2 text-xs font-medium flex flex-col items-center gap-1 border transition-colors ${
-                            toggles[btn.key]
-                              ? 'bg-[rgba(139,110,255,0.22)] border-[#c8c0ff] text-white'
-                              : 'bg-[#23262f] border-[rgba(255,255,255,0.08)] text-[#b2b7c4]'
+                    <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {['Figma', 'Chrome', 'Xcode', 'Spotify'].map((app, i) => (
+                        <div
+                          key={app}
+                          className={`rounded-[14px] p-3 border transition-all ${
+                            i === 0
+                              ? 'bg-white/15 border-[#8c98ff] shadow-lg'
+                              : 'bg-white/[0.05] border-white/10'
                           }`}
                         >
-                          <SunMedium className="w-3.5 h-3.5" />
-                          <span>{btn.label}</span>
-                        </button>
+                          <div className="h-20 rounded-[9px] bg-gradient-to-br from-white/15 to-white/[0.04] mb-2.5" />
+                          <p className="text-[12.5px] font-medium text-white">{app}</p>
+                          <p className="mono text-[10px] text-white/50">Desktop {i + 1}</p>
+                        </div>
                       ))}
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };

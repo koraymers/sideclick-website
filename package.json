@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.13",
+    "@fontsource-variable/geist": "^6.0.2",
     "@fontsource-variable/geist-mono": "^6.0.2",
     "@fontsource-variable/host-grotesk": "^6.0.1",
     "@fontsource/instrument-serif": "^6.0.1",

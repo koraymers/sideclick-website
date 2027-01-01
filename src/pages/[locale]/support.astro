@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { FaqSection } from '../../components/FaqSection';
 import { QuickFeedbackSection } from '../../components/QuickFeedbackSection';
-import { ClosingBanner } from '../../components/ClosingBanner';
 import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
 import { SITE_BRAND } from '../../lib/constants';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
@@ -30,34 +29,38 @@ const schemas = [
   t={t}
   jsonLd={schemas}
 >
-  <section class="pt-[136px] pb-6 px-4 sm:px-6">
-    <div class="max-w-[1040px] mx-auto">
-      <div class="text-center max-w-[740px] mx-auto mb-12">
-        <p class="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
+  <section class="pt-28 sm:pt-36 pb-4 px-5 sm:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="max-w-3xl mb-10" data-rise>
+        <p class="mono text-[11px] uppercase tracking-[0.14em] text-ink-tertiary mb-3">
           {t.supportPage.eyebrow}
         </p>
-        <h1 class="ld-h1 text-[var(--ink)]">{t.supportPage.h1}</h1>
-        <p class="mt-5 text-[18px] leading-relaxed text-[var(--t2)]">
+        <h1 class="text-[2.5rem]/[1.05] sm:text-[4rem]/[1] display tracking-[-0.045em] text-balance text-ink">
+          {t.supportPage.h1}
+        </h1>
+        <p class="mt-4 text-[1.0625rem]/7 text-ink-secondary max-w-[56ch]">
           {t.supportPage.subtitle}
         </p>
       </div>
 
-      {/* 1-Week Review Pledge Card */}
-      <div class="rounded-[32px] p-7 sm:p-10 bg-[var(--lavw)] border border-[var(--lavr)] text-center mb-10">
-        <span class="ld-rt mb-4">{t.supportPage.pledgeBadge}</span>
-        <h2 class="text-[26px] sm:text-[32px] font-semibold tracking-tight text-[var(--ink)]">
+      {/* 1-Week Review Pledge Banner */}
+      <div class="wall-card-surface rounded-panel p-7 sm:p-10 mb-6">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-solid text-on-solid mono text-[11px] font-medium mb-3">
+          {t.supportPage.pledgeBadge}
+        </span>
+        <h2 class="text-[1.5rem]/8 sm:text-[2rem]/9 display tracking-[-0.03em] text-ink">
           {t.supportPage.pledgeHeading}
         </h2>
-        <p class="mt-3 text-[16px] text-[var(--t2)] max-w-[660px] mx-auto">
+        <p class="mt-2.5 text-[0.9375rem]/6 text-ink-secondary max-w-[64ch]">
           {t.supportPage.pledgeText}
         </p>
-        <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <div class="mt-6 flex flex-wrap gap-2.5">
           <a
             href={SITE_BRAND.issuesUrl}
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="github_issues"
-            class="ld-btn-primary h-11 px-5 text-sm"
+            class="btn-solid h-10 rounded-[11px] px-4 text-sm"
           >
             GitHub Issues
           </a>
@@ -66,7 +69,7 @@ const schemas = [
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="github_prs"
-            class="ld-btn-secondary h-11 px-5 text-sm"
+            class="btn-panel h-10 rounded-[11px] px-4 text-sm"
           >
             Pull Requests
           </a>
@@ -75,7 +78,7 @@ const schemas = [
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="x"
-            class="ld-btn-secondary h-11 px-5 text-sm"
+            class="btn-panel h-10 rounded-[11px] px-4 text-sm"
           >
             X / @koraymers
           </a>
@@ -84,7 +87,7 @@ const schemas = [
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="linkedin"
-            class="ld-btn-secondary h-11 px-5 text-sm"
+            class="btn-panel h-10 rounded-[11px] px-4 text-sm"
           >
             LinkedIn
           </a>
@@ -93,7 +96,7 @@ const schemas = [
             target="_blank"
             rel="noopener noreferrer"
             data-track-outbound="buymeacoffee"
-            class="ld-btn-secondary h-11 px-5 text-sm"
+            class="btn-panel h-10 rounded-[11px] px-4 text-sm"
           >
             Buy Me a Coffee
           </a>
@@ -104,5 +107,4 @@ const schemas = [
 
   <QuickFeedbackSection client:load t={t.feedback} id="support-feedback" />
   <FaqSection client:load t={t.faq} id="support-faq" />
-  <ClosingBanner t={t.closing} />
 </BaseLayout>

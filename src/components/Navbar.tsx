@@ -62,6 +62,9 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
     document.cookie = `${LOCALE_COOKIE_NAME}=${encodeURIComponent(code)}; Path=/; Max-Age=31536000; SameSite=Lax`;
     setLangOpen(false);
     setMobileOpen(false);
+    if (code !== locale) {
+      window.posthog?.capture('language_changed', { locale: code, previous_locale: locale, placement: 'navbar' });
+    }
     window.location.href = getLocalizedPath(code, route);
   };
 
@@ -77,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
   ];
 
   return (
-    <header className="ld-nav-wrap">
+    <header className="ld-nav-wrap" data-ph-placement="navbar">
       <nav className="ld-glass ld-nav" aria-label="Primary navigation">
         <a
           href={homePath}

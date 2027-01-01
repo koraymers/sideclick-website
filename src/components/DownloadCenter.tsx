@@ -31,9 +31,20 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
     fetch('/api/release')
       .then((r) => (r.ok ? r.json() : null))
       .then((data: ReleaseInfo | null) => {
-        if (data?.tagName) setRelease(data);
+        if (data?.tagName) {
+          setRelease(data);
+          window.posthog?.captureLog({
+            body: 'latest release loaded',
+            level: 'info',
+            attributes: { release_tag: data.tagName },
+          });
+        } else {
+          window.posthog?.captureLog({ body: 'latest release unavailable, showing fallback', level: 'warn' });
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        window.posthog?.captureLog({ body: 'latest release request failed, showing fallback', level: 'warn' });
+      });
 
     fetch('/api/releases')
       .then((r) => (r.ok ? r.json() : null))
@@ -47,14 +58,24 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      if (key === 'sha') {
+        window.posthog?.capture('checksum_copied', { release_tag: release.tagName });
+      } else {
+        const commandTypes: Record<string, string> = {
+          'brew-install': 'brew_install',
+          'brew-upgrade': 'brew_upgrade',
+          gk: 'gatekeeper_fix',
+        };
+        window.posthog?.capture('command_copied', { command_type: commandTypes[key], placement: 'download_page' });
+      }
       setTimeout(() => setCopiedKey(null), 1800);
     } catch {
-      // ignore
+      window.posthog?.captureLog({ body: 'clipboard copy failed', level: 'warn', attributes: { copy_target: key } });
     }
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10" data-ph-placement="download_page">
       {/* Live Release Card */}
       <div className="ld-card rounded-[32px] p-6 sm:p-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

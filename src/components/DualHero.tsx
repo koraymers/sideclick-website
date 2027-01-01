@@ -63,6 +63,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
     try {
       await navigator.clipboard.writeText(SITE_BRAND.brewInstallCmd);
       setCopiedBrew(true);
+      window.posthog?.capture('command_copied', { command_type: 'brew_install', placement: 'hero' });
       setTimeout(() => setCopiedBrew(false), 1800);
     } catch {
       // ignore clipboard errors
@@ -80,7 +81,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
   const darkChars = [...dark.cutoutWords[0], ' ', ...dark.cutoutWords[1]];
 
   return (
-    <section id="top" className="relative pt-[132px] pb-16 sm:pt-[152px] sm:pb-20 px-4 sm:px-6 overflow-x-clip">
+    <section id="top" data-ph-placement="hero" className="relative pt-[132px] pb-16 sm:pt-[152px] sm:pb-20 px-4 sm:px-6 overflow-x-clip">
       <AnimatePresence mode="wait" initial={false}>
         {theme === 'light' ? (
           <motion.div

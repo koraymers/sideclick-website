@@ -11,6 +11,7 @@ import type { SiteTranslations } from '../i18n/types';
 import { Navbar } from '../components/Navbar';
 import { StickyDownloadBar } from '../components/StickyDownloadBar';
 import Footer from '../components/Footer.astro';
+import PostHog from '../components/posthog.astro';
 
 interface Props {
   locale: LocaleCode;
@@ -104,6 +105,8 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
       />
     )}
+
+    <PostHog />
   </head>
   <body class="ld-pg min-h-screen flex flex-col">
     <a

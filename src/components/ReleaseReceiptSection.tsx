@@ -36,6 +36,10 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
   const copyText = async (text: string, which: 'brew' | 'gk') => {
     try {
       await navigator.clipboard.writeText(text);
+      window.posthog?.capture('command_copied', {
+        command_type: which === 'brew' ? 'brew_install' : 'gatekeeper_fix',
+        placement: 'release_receipt',
+      });
       if (which === 'brew') {
         setCopiedBrew(true);
         setTimeout(() => setCopiedBrew(false), 1800);
@@ -49,7 +53,7 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
   };
 
   return (
-    <section id="download" className="ld-plan-bg py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
+    <section id="download" data-ph-placement="release_receipt" className="ld-plan-bg py-24 sm:py-32 px-4 sm:px-6 overflow-x-clip">
       <div className="max-w-[900px] mx-auto text-center mb-12">
         <h2 className="ld-h2 text-[var(--ink)]">
           {t.h2Line1}

@@ -37,6 +37,15 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
     });
   }, [filter, query, t.workspaces]);
 
+  // Capture a search once typing pauses. The query text itself is not sent.
+  useEffect(() => {
+    if (!query.trim()) return;
+    const timer = setTimeout(() => {
+      window.posthog?.capture('workspace_searched', { result_count: filtered.length, filter });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   useEffect(() => {
     if (lightboxIdx === null) return;
     dialogRef.current?.focus();
@@ -60,7 +69,10 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
 
   const openLightboxFor = (ws: WorkspaceDetail) => {
     const idx = t.workspaces.findIndex((item) => item.id === ws.id);
-    if (idx >= 0) setLightboxIdx(idx);
+    if (idx >= 0) {
+      setLightboxIdx(idx);
+      window.posthog?.capture('workspace_screenshot_opened', { workspace_id: ws.id, category: ws.category });
+    }
   };
 
   const filters: Array<{ key: FilterKey; label: string }> = [

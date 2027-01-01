@@ -10,3 +10,4 @@ dist/
 raw-assets/
 *.log
 .DS_Store
+.env

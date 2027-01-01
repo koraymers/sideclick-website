@@ -16,6 +16,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedId(itemId);
+      window.posthog?.capture('command_copied', { command_type: 'faq', question_id: itemId, placement: 'faq' });
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // ignore
@@ -45,7 +46,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
               >
                 <button
                   type="button"
-                  onClick={() => setOpenId(isOpen ? '' : item.id)}
+                  onClick={() => {
+                    setOpenId(isOpen ? '' : item.id);
+                    if (!isOpen) window.posthog?.capture('faq_question_opened', { question_id: item.id });
+                  }}
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${item.id}`}
                   className="w-full px-5 sm:px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[var(--slot)] transition-colors"

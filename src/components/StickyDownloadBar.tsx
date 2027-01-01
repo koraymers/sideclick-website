@@ -28,7 +28,7 @@ export const StickyDownloadBar: React.FC<StickyDownloadBarProps> = ({ label }) =
   }, []);
 
   return (
-    <div className="sm:hidden ld-sticky" data-show={show ? '1' : '0'}>
+    <div className="sm:hidden ld-sticky" data-show={show ? '1' : '0'} data-ph-placement="sticky_bar">
       <a href="/api/download" className="ld-btn-primary h-[50px] w-full text-[15px] shadow-xl">
         <Download className="w-4 h-4" aria-hidden="true" />
         <span>{label}</span>

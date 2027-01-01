@@ -58,6 +58,11 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
     return lines.join('\n');
   };
 
+  // Only the choice fields are sent; the message and contact text stay out of analytics.
+  const trackFeedback = (method: 'github_issue' | 'email' | 'clipboard') => {
+    window.posthog?.capture('feedback_submitted', { method, category, rating });
+  };
+
   const handleOpenIssue = () => {
     if (!message.trim()) {
       setWarning(true);
@@ -71,6 +76,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
       labels: CATEGORY_LABELS_MAP[category],
     });
     window.open(`${SITE_BRAND.newIssueUrl}?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    trackFeedback('github_issue');
   };
 
   const handleSendEmail = () => {
@@ -81,6 +87,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
     setWarning(false);
     const subject = `SideClick ${t.categories[category]} (${rating}/5)`;
     const body = buildFormattedBody().replaceAll('**', '');
+    trackFeedback('email');
     window.location.href = `mailto:${SITE_BRAND.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
@@ -93,6 +100,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
     try {
       await navigator.clipboard.writeText(buildFormattedBody());
       setCopied(true);
+      trackFeedback('clipboard');
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore
@@ -102,7 +110,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
   const categories: CategoryKey[] = ['bug', 'feature', 'feedback', 'question'];
 
   return (
-    <section id={id} className="py-20 sm:py-24 px-4 sm:px-6">
+    <section id={id} data-ph-placement="feedback" className="py-20 sm:py-24 px-4 sm:px-6">
       <div className="max-w-[1180px] mx-auto">
         <div className="text-center max-w-[680px] mx-auto mb-12">
           <p className="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">

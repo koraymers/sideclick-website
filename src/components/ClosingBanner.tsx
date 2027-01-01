@@ -8,7 +8,7 @@ interface ClosingBannerProps {
 }
 
 export const ClosingBanner: React.FC<ClosingBannerProps> = ({ t }) => (
-  <section className="py-10">
+  <section className="py-10" data-ph-placement="closing_banner">
     <div className="ld-fit ld-dark-scope px-6 sm:px-14 py-16 sm:py-24">
       <div className="max-w-[1140px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-7 text-center lg:text-left">

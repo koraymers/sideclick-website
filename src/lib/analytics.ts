@@ -22,7 +22,7 @@ function isBrowser(): boolean {
 
 function getCurrentTheme(): 'light' | 'dark' {
   if (!isBrowser()) return 'light';
-  return document.documentElement.classList.contains('ld-th-dark') ? 'dark' : 'light';
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 export function getStoredUtms(): Record<string, string> {

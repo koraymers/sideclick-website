@@ -23,7 +23,7 @@ export const ru: SiteTranslations = {
     },
     support: {
       title: 'Поддержка, FAQ и сообщество — SideClick',
-      description: 'Топ-10 популярных вопросов, быстрая обратная связь, GitHub Issues/PR и прямая почта разработчика.',
+      description: 'Топ-10 популярных вопросов, быстрая обратная связь и GitHub Issues/PR. Проверка в течение недели.',
     },
   },
   nav: {
@@ -162,7 +162,6 @@ export const ru: SiteTranslations = {
     eyebrow: 'ОБРАТНАЯ СВЯЗЬ И СООБЩЕСТВО',
     title: 'Отправьте отзыв за пару секунд.',
     openIssueBtn: 'Открыть GitHub Issue',
-    sendEmailBtn: 'Отправить по Email',
     copyBtn: 'Копировать текст',
     copiedBtn: 'Скопировано!',
     pledgeTitle: 'Обязательство проверки за 1 неделю',

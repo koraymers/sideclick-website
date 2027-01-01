@@ -184,7 +184,6 @@ export function buildMarkdownDossier(siteUrl: string, locale: LocaleCode, t: Sit
     `- Repository: ${SITE_BRAND.repoUrl}`,
     `- Issues / Feature Requests: ${SITE_BRAND.issuesUrl}`,
     `- Pull Requests: ${SITE_BRAND.pullsUrl}`,
-    `- Email: ${SITE_BRAND.email}`,
     `- Buy Me a Coffee: ${SITE_BRAND.coffeeUrl}`,
     `- X: ${SITE_BRAND.xUrl}`,
     `- LinkedIn: ${SITE_BRAND.linkedinUrl}`,

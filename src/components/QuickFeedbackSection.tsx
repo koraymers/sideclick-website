@@ -5,19 +5,24 @@ import {
   Copy,
   ExternalLink,
   GitPullRequest,
-  Mail,
   MessageSquarePlus,
   Star,
 } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/types';
+import { SITE_BRAND } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
 
 const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.13 0 1.54-.01 2.77-.01 3.15 0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
   </svg>
 );
-import type { SiteTranslations } from '../i18n/types';
-import { SITE_BRAND } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+
+const XIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 interface QuickFeedbackSectionProps {
   t: SiteTranslations['feedback'];
@@ -75,18 +80,6 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
     window.open(`${SITE_BRAND.newIssueUrl}?${params.toString()}`, '_blank', 'noopener,noreferrer');
   };
 
-  const handleSendEmail = () => {
-    if (!message.trim()) {
-      setWarning(true);
-      return;
-    }
-    setWarning(false);
-    trackEvent('feedback_submitted', { channel: 'email', category, rating });
-    const subject = `SideClick ${t.categories[category]} (${rating}/5)`;
-    const body = buildFormattedBody().replaceAll('**', '');
-    window.location.href = `mailto:${SITE_BRAND.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
   const handleCopy = async () => {
     if (!message.trim()) {
       setWarning(true);
@@ -117,7 +110,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Quick Feedback Composer (Option C — Zero DB, Pre-filled Issue / Email / Copy) */}
+          {/* Quick Feedback Composer (Zero DB, Pre-filled Issue / Copy) */}
           <div className="lg:col-span-7 ld-card rounded-[32px] p-6 sm:p-8">
             {/* Category Pills */}
             <div className="flex flex-wrap gap-2 mb-6" role="radiogroup" aria-label="Feedback category">
@@ -195,7 +188,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
               )}
             </div>
 
-            {/* Optional Contact */}
+            {/* Optional GitHub Handle */}
             <div className="mb-6">
               <label htmlFor="sc-feedback-contact" className="block text-sm font-medium text-[var(--ink)] mb-2">
                 {t.contactLabel}
@@ -223,16 +216,8 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
               </button>
               <button
                 type="button"
-                onClick={handleSendEmail}
-                className="ld-btn-secondary h-11 px-5 text-sm flex-1 sm:flex-none"
-              >
-                <Mail className="w-4 h-4" aria-hidden="true" />
-                <span>{t.sendEmailBtn}</span>
-              </button>
-              <button
-                type="button"
                 onClick={handleCopy}
-                className="ld-btn-secondary h-11 px-4 text-sm"
+                className="ld-btn-secondary h-11 px-4 text-sm flex-1 sm:flex-none"
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-[var(--okt)]" aria-hidden="true" />
@@ -270,11 +255,11 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
                   desc: t.links.prDesc,
                 },
                 {
-                  href: `mailto:${SITE_BRAND.email}`,
-                  trackTarget: 'email',
-                  icon: <Mail className="w-5 h-5 text-[var(--lavt)]" />,
-                  title: t.links.emailTitle,
-                  desc: t.links.emailDesc,
+                  href: SITE_BRAND.xUrl,
+                  trackTarget: 'x',
+                  icon: <XIcon className="w-5 h-5 text-[var(--ink)]" />,
+                  title: t.links.xTitle,
+                  desc: t.links.xDesc,
                 },
                 {
                   href: SITE_BRAND.coffeeUrl,
@@ -287,8 +272,8 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
                 <a
                   key={item.href}
                   href={item.href}
-                  target={item.href.startsWith('http') ? '_blank' : undefined}
-                  rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-track-outbound={item.trackTarget}
                   className="ld-card rounded-[22px] p-4 flex items-center gap-3.5 hover:border-[var(--lavr)] transition-colors"
                 >

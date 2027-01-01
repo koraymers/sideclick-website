@@ -191,12 +191,25 @@ export interface SiteTranslations {
         eyebrow: string;
         panelTitle: string;
         panelBody: string;
+        editorHeader: string;
+        sentenceParts: {
+          beforeColor: string;
+          betweenColorAndCurrency: string;
+          betweenCurrencyAndWords: string;
+          afterWords: string;
+        };
         sampleColor: string;
         sampleCurrency: string;
         sampleWords: string;
+        barLabel: string;
         colorChip: string;
         currencyChip: string;
         wordsChip: string;
+        colorCopyValue: string;
+        currencyCopyValue: string;
+        wordsCopyValue: string;
+        copyAction: string;
+        copiedAction: string;
         telemetryLabel: string;
         keepAwake: string;
         hideDock: string;
@@ -270,7 +283,6 @@ export interface SiteTranslations {
     contactLabel: string;
     contactPlaceholder: string;
     openIssueBtn: string;
-    sendEmailBtn: string;
     copyBtn: string;
     copiedBtn: string;
     emptyWarning: string;
@@ -282,8 +294,8 @@ export interface SiteTranslations {
       issuesDesc: string;
       prTitle: string;
       prDesc: string;
-      emailTitle: string;
-      emailDesc: string;
+      xTitle: string;
+      xDesc: string;
       coffeeTitle: string;
       coffeeDesc: string;
     };

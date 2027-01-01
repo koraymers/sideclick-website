@@ -8,7 +8,7 @@ export const GET: APIRoute = ({ site }) => {
   const siteUrl = (site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
   const body = `# SideClick
 
-> All-in-one, privacy-first native macOS productivity suite (Swift 6). Combines 11 everyday macOS tools in one calm, 100% local, MIT open-source app with zero telemetry, zero subscriptions, and zero background AI.
+> All-in-one, privacy-first native macOS productivity suite (Swift 6). Combines 11 everyday macOS tools in one fast, 100% local, MIT open-source app with zero telemetry, zero subscriptions, and zero background AI.
 
 ## Key Facts
 - **Platform:** macOS 13.0+ (Ventura or newer), Apple Silicon (\`arm64\`) ONLY. **Intel Macs (x86_64) are NOT supported.**
@@ -29,7 +29,7 @@ export const GET: APIRoute = ({ site }) => {
 - [11 Workspaces & Comparison](${siteUrl}/en/features): Real v2.3.0 screenshots and 10-app replacement table.
 - [Download & Changelog](${siteUrl}/en/download): Latest DMG, SHA-256, Homebrew Cask, Gatekeeper fix, requirements.
 - [Privacy & Security](${siteUrl}/en/privacy): Full permission breakdown and threat model links.
-- [Support & Community](${siteUrl}/en/support): 1-Week Review Pledge, GitHub Issues/PRs, Email, Buy Me a Coffee.
+- [Support & Community](${siteUrl}/en/support): 1-Week Review Pledge, GitHub Issues/PRs, X, Buy Me a Coffee.
 
 ## Complete AI Dossiers
 - [Full Documentation (English)](${siteUrl}/llms-full.txt)

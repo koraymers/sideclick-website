@@ -23,7 +23,7 @@ export const de: SiteTranslations = {
     },
     support: {
       title: 'Support, FAQ & Community — SideClick',
-      description: 'Top-10-FAQ, schnelles Feedback, GitHub Issues/PRs oder direkter E-Mail-Kontakt. Jede Meldung wird innerhalb einer Woche geprüft.',
+      description: 'Top-10-FAQ, schnelles Feedback und GitHub Issues/PRs. Jede Meldung wird innerhalb einer Woche geprüft.',
     },
   },
   nav: {
@@ -161,9 +161,8 @@ export const de: SiteTranslations = {
     ...en.feedback,
     eyebrow: 'FEEDBACK & COMMUNITY',
     title: 'Feedback in Sekunden senden.',
-    subtitle: 'Ohne Datenbank oder Tracker. Direkt als vorgefülltes GitHub Issue oder E-Mail öffnen.',
+    subtitle: 'Ohne Konto oder Tracker. Notiz schreiben und direkt als vorgefülltes GitHub Issue öffnen oder kopieren.',
     openIssueBtn: 'GitHub Issue öffnen',
-    sendEmailBtn: 'Per E-Mail senden',
     copyBtn: 'Text kopieren',
     copiedBtn: 'Kopiert!',
     pledgeTitle: '1-Wochen-Prüfversprechen',

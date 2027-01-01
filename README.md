@@ -11,7 +11,7 @@ Built with **Astro (static)**, **React 19 Islands**, **Tailwind CSS v4**, **Moti
 - **8-Language Centralized i18n:** `en`, `tr`, `es`, `zh-hans`, `de`, `fr`, `it`, `ru` with automatic cookie + `Accept-Language` redirection via Cloudflare Pages Functions (`functions/index.ts`, `functions/features.ts`, `functions/download.ts`, `functions/privacy.ts`, `functions/support.ts`).
 - **Auto-Download Latest Release:** `/api/download` (`functions/api/download.ts`) redirects straight to the newest `.dmg` on `koraymers/SideClick` GitHub Releases (Edge-cached via `/api/release` and `/api/releases`).
 - **SEO & AI Visibility (GEO/AEO):** Pre-rendered HTML, `hreflang` + `x-default`, `SoftwareApplication` / `FAQPage` / `HowTo` / `WebSite` / `BreadcrumbList` JSON-LD, `/sitemap.xml`, AI-friendly `/robots.txt`, `/llms.txt`, `/llms-full.txt`, and `/{locale}/llms.md`.
-- **Privacy & Support:** Cookie-free Cloudflare Web Analytics, database-free Quick Feedback composer (pre-filled GitHub Issue, Email, or copy), Top 10 FAQ (including macOS 27+ `System & App Protection Override`, optional `Screen & System Audio Recording`, and Intel unsupported note), and 1-Week Review Pledge.
+- **Privacy & Support:** Cookie-free Cloudflare Web Analytics, database-free Quick Feedback composer (pre-filled GitHub Issue or copy), Top 10 FAQ (including macOS 27+ `System & App Protection Override`, optional `Screen & System Audio Recording`, and Intel unsupported note), and 1-Week Review Pledge.
 
 ## Commands
 

@@ -23,7 +23,7 @@ export const fr: SiteTranslations = {
     },
     support: {
       title: 'Support, FAQ et communauté — SideClick',
-      description: 'Top 10 des questions fréquentes, feedback rapide, issues/PR GitHub ou e-mail direct. Revue garantie sous 1 semaine.',
+      description: 'Top 10 des questions fréquentes, feedback rapide et issues/PR GitHub. Revue garantie sous 1 semaine.',
     },
   },
   nav: {
@@ -162,7 +162,6 @@ export const fr: SiteTranslations = {
     eyebrow: 'RETOURS & COMMUNAUTÉ',
     title: 'Envoyez votre avis en quelques secondes.',
     openIssueBtn: 'Ouvrir une issue GitHub',
-    sendEmailBtn: 'Envoyer par e-mail',
     copyBtn: 'Copier le texte',
     copiedBtn: 'Copié !',
     pledgeTitle: 'Engagement de revue sous 1 semaine',

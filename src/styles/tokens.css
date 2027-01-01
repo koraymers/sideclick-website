@@ -757,6 +757,17 @@ html.ld-th-dark .ico-sticker {
   }
 }
 
+@media (max-width: 480px) {
+  .ld-cutout {
+    min-width: 34px;
+    height: 46px;
+    padding: 0 5px;
+    border-radius: 11px;
+    font-size: 24px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+  }
+}
+
 /* ---------- Reduced Motion & Transparency Accessibility ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

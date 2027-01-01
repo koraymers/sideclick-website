@@ -23,7 +23,7 @@ export const zhHans: SiteTranslations = {
     },
     support: {
       title: '支持、常见问题与社区 — SideClick',
-      description: '查看最受欢迎的 10 个问题解答，快速提交反馈、打开 GitHub Issue 或 PR，或直接邮件联系开发者。',
+      description: '查看最受欢迎的 10 个问题解答，快速提交反馈，或直接打开 GitHub Issue / PR。',
     },
   },
   nav: {
@@ -161,10 +161,9 @@ export const zhHans: SiteTranslations = {
     ...en.feedback,
     eyebrow: '反馈与社区',
     title: '几秒内发送你的反馈。',
-    subtitle: '零数据库与追踪器。在此撰写内容，一键打开预填的 GitHub Issue 或发送邮件。',
+    subtitle: '无需注册或追踪。在这里写下想法，一键打开预填的 GitHub Issue 或直接复制。',
     openIssueBtn: '打开 GitHub Issue',
-    sendEmailBtn: '通过邮件发送',
-    copyBtn: '复制格式化内容',
+    copyBtn: '复制内容',
     copiedBtn: '已复制！',
     pledgeTitle: '1 周内审阅承诺',
     pledgeBody: '每一个 Bug 报告、功能建议与 Pull Request 都会在 1 周内得到审阅。',

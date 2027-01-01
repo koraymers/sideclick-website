@@ -5,7 +5,7 @@ export const en: SiteTranslations = {
     home: {
       title: 'SideClick — All-in-One Native macOS Productivity Suite',
       description:
-        'Replace ten separate Mac utilities with one calm, 100% local Swift 6 suite: Mouse Remapper, 120 Hz Smooth Scroll, App Wheel, Window Manager, Cmd+Tab, Dock Preview, Text Bar & System Tools. Free & MIT.',
+        'Replace ten separate Mac utilities with one fast, 100% local Swift 6 app: Mouse Remapper, 120 Hz Smooth Scroll, App Wheel, Window Manager, Cmd+Tab, Dock Preview, Text Bar & System Tools. Free & MIT.',
     },
     features: {
       title: '11 Workspaces & Comparison — SideClick for macOS',
@@ -25,7 +25,7 @@ export const en: SiteTranslations = {
     support: {
       title: 'Support, FAQ & Community — SideClick',
       description:
-        'Read the top 10 frequently asked questions, send quick feedback, open a GitHub issue or pull request, or email the developer. Every issue is reviewed within 1 week.',
+        'Read the top 10 frequently asked questions, share quick feedback, or open a GitHub issue or pull request. Every issue is reviewed within 1 week.',
     },
   },
   nav: {
@@ -74,7 +74,7 @@ export const en: SiteTranslations = {
       },
     ],
     subtitle:
-      'One calm, native Swift 6 app that unifies 11 everyday macOS tools. 100% local processing, zero telemetry, zero subscriptions — built for Apple Silicon.',
+      'One fast, native Swift 6 app that brings 11 everyday Mac tools together. Everything runs locally — no accounts, no telemetry, no subscriptions.',
     primaryCta: 'Download for macOS',
     secondaryCta: 'Explore 11 workspaces',
     badgeText: '100% FREE & MIT OPEN SOURCE',
@@ -84,16 +84,16 @@ export const en: SiteTranslations = {
     steps: [
       {
         title: 'Plug in any mouse',
-        desc: 'Zero-TCC IOHID detection finds your extra side buttons without prompts.',
+        desc: 'Zero-TCC IOHID detection finds your extra side buttons with no permission popup.',
       },
       {
-        title: 'Pick your workspaces',
-        desc: 'Everything starts calm and optional. Turn on only what you use.',
+        title: 'Turn on only what you need',
+        desc: 'Every workspace starts off by default. Enable just the tools you actually use.',
         chips: ['Buttons', 'Scroll', 'App Wheel', 'Windows', 'Cmd+Tab', 'Text Bar'],
       },
       {
         title: 'Keep everything local',
-        desc: 'No accounts, no cloud sync, and zero silent background AI.',
+        desc: 'No accounts, no cloud sync, and no silent background AI.',
         promptTitle: 'External mouse connected',
         promptAction: 'Figma · Chrome · Spotify',
       },
@@ -105,7 +105,7 @@ export const en: SiteTranslations = {
     h2Line1: 'Install one native app.',
     h2Line2: 'Replace ten background utilities.',
     subtitle:
-      'Remap any mouse, unlock 120 Hz smooth scrolling, snap windows, upgrade Cmd+Tab, preview Dock apps, and trigger local text tools — completely free and open source.',
+      'Remap any mouse, get 120 Hz smooth scrolling, snap windows, upgrade Cmd+Tab, preview Dock apps, and trigger instant text actions — free and open source.',
     chips: ['Buttons', '120 Hz Scroll', 'App Wheel', 'Window Manager', 'Cmd+Tab', 'Text Bar'],
     primaryCta: 'Download latest DMG',
     badgeText: 'FREE · MIT · ZERO TELEMETRY',
@@ -122,7 +122,7 @@ export const en: SiteTranslations = {
         beforeBadge: 'Cluttered',
         beforeDesc: 'Separate subscriptions, updaters, and login items for scrolling, snapping, switching, and macros.',
         afterBadge: '1 Native Suite',
-        afterDesc: 'One lightweight Swift 6 binary unifying all 11 workspaces under a single calm Studio interface.',
+        afterDesc: 'One lightweight Swift 6 binary with all 11 workspaces under a single clean Settings window.',
       },
       {
         id: 'scroll',
@@ -135,7 +135,7 @@ export const en: SiteTranslations = {
       {
         id: 'windows',
         title: 'Slow window & tab switching',
-        beforeBadge: 'Friction',
+        beforeBadge: 'Slow',
         beforeDesc: 'Native Cmd+Tab hides multi-window apps and gives zero search, previews, or drag-to-snap zones.',
         afterBadge: 'Instant',
         afterDesc: '5 Cmd+Tab layouts, live Dock previews, Pinyin/Turkish fuzzy search, and 11 compound snap zones.',
@@ -146,11 +146,11 @@ export const en: SiteTranslations = {
         beforeBadge: 'Opaque',
         beforeDesc: 'Closed-source helpers asking for accounts, analytics, or silent background AI connections.',
         afterBadge: '100% Local & MIT',
-        afterDesc: 'Zero accounts, zero telemetry, RAM-only clipboard, and every single line auditable on GitHub.',
+        afterDesc: 'No accounts, no telemetry, RAM-only clipboard, and every single line auditable on GitHub.',
       },
     ],
-    punchlineBefore: 'Ten background daemons. Ten permissions. You, maintaining the glue.',
-    punchlineAfter: 'One calm native suite. Zero subscriptions. Everything local.',
+    punchlineBefore: 'Ten background apps. Ten permissions. You, stuck keeping them all in sync.',
+    punchlineAfter: 'One fast native suite. Zero subscriptions. Everything stays local.',
   },
   suite: {
     h2: 'One native engine. Eleven workspaces.',
@@ -164,9 +164,9 @@ export const en: SiteTranslations = {
         title: 'Input & Wheel',
         desc: 'Buttons, 120 Hz Scroll & App Wheel.',
         eyebrow: 'BUTTONS & PHYSICS',
-        panelTitle: 'Tactile control for every button.',
+        panelTitle: 'Full control over every button.',
         panelBody:
-          'Assign independent Single Click, Double Click, and Hold actions across M3–M31 with 50+ built-in actions. Press any keycap on the right to preview its live binding.',
+          'Assign independent Single Click, Double Click, and Hold actions across M3–M31 with 50+ built-in actions. Click any keycap on the right to preview what it does.',
         actionIdle: 'Ready — click a keycap',
         actionDone: 'Action fired locally',
         resetLabel: 'Reset preview',
@@ -187,9 +187,9 @@ export const en: SiteTranslations = {
         title: 'Windows & Switcher',
         desc: 'Window Manager, Cmd+Tab & Dock Preview.',
         eyebrow: 'LAYOUTS & SWITCHER',
-        panelTitle: 'Snap, preview, and switch without losing flow.',
+        panelTitle: 'Snap, preview, and switch without breaking flow.',
         panelBody:
-          'Try the interactive layouts below: Window Manager starts cleanly off with zero hijacked keys, while Cmd+Tab enhances or replaces native switching with 5 layouts.',
+          'Window Manager starts off by default so nothing gets hijacked. Try the layouts below to preview snapping and Cmd+Tab modes.',
         layouts: {
           halves: 'Halves',
           thirds: 'Thirds',
@@ -200,16 +200,29 @@ export const en: SiteTranslations = {
       text: {
         title: 'Text & System',
         desc: 'Text Bar, Focus & Shield, System Tools.',
-        eyebrow: 'CONTEXTUAL & LOCAL',
-        panelTitle: 'Instant local helpers right beside your cursor.',
+        eyebrow: 'TEXT SELECTION ACTIONS',
+        panelTitle: 'A smart toolbar that pops up whenever you select text.',
         panelBody:
-          'Click any highlighted token inside the sentence below to preview local Text Bar Auto Suggestions — zero AI calls needed.',
+          'Just like PopClip: highlight a hex color, an amount, or a phrase in any app and Text Bar gives you instant local actions. Click any highlighted text in the note below to try it.',
+        editorHeader: 'Notes — Click any highlighted text',
+        sentenceParts: {
+          beforeColor: 'Set the button color to ',
+          betweenColorAndCurrency: ', budget about ',
+          betweenCurrencyAndWords: ', and use the tagline ',
+          afterWords: '.',
+        },
         sampleColor: '#6D4AFF',
-        sampleCurrency: '$149',
-        sampleWords: 'SideClick Suite',
+        sampleCurrency: '250 EUR',
+        sampleWords: 'Fast tools for Mac',
+        barLabel: 'Text Bar',
         colorChip: 'Violet · RGB(109, 74, 255)',
-        currencyChip: 'Local rate conversion · Opt-in',
-        wordsChip: '2 words · 15 chars',
+        currencyChip: '250 EUR → ≈ $270 USD (local rate)',
+        wordsChip: '4 words · 18 chars · UPPERCASE',
+        colorCopyValue: 'rgb(109, 74, 255)',
+        currencyCopyValue: '$270 USD',
+        wordsCopyValue: 'FAST TOOLS FOR MAC',
+        copyAction: 'Copy',
+        copiedAction: 'Copied!',
         telemetryLabel: 'LIVE SYSTEM TOOLS',
         keepAwake: 'Keep Awake',
         hideDock: 'Hide Dock',
@@ -218,10 +231,10 @@ export const en: SiteTranslations = {
     },
   },
   automations: {
-    h2Line1: 'Make what works',
-    h2Line2: 'repeatable.',
+    h2Line1: 'Per-app rules',
+    h2Line2: 'that stick.',
     description:
-      'Set rules once per app or device. SideClick resolves App > Device > Global precedence automatically and backs up cleanly to .sideclick.json.',
+      'Set your shortcuts once for Figma, Chrome, or Spotify. SideClick switches automatically without messing up other apps and backs up to .sideclick.json.',
     cardBadge: '3 rules live',
     cardBadgeWithDraft: '4 rules · 1 draft',
     jobLabel: 'PER-APP PROFILE',
@@ -235,7 +248,7 @@ export const en: SiteTranslations = {
         name: 'Figma',
         shortBadge: 'FG',
         accent: '#8b6eff',
-        jobText: 'Automatically activates whenever Figma is focused — pan, zoom, and summon design tools without leaving the canvas.',
+        jobText: 'Turns on automatically when Figma is active — pan, zoom, and open design tools without leaving the canvas.',
         rules: [
           {
             key: 'M4',
@@ -458,7 +471,7 @@ export const en: SiteTranslations = {
   feedback: {
     eyebrow: 'FEEDBACK & COMMUNITY',
     title: 'Send feedback in seconds.',
-    subtitle: 'Zero databases or trackers. Compose your note here and open a pre-filled GitHub issue or email directly.',
+    subtitle: 'No signup required. Write a quick note and open a pre-filled GitHub issue or copy it.',
     categories: {
       bug: 'Bug',
       feature: 'Feature Request',
@@ -469,14 +482,13 @@ export const en: SiteTranslations = {
     ratingLabels: ['Rough', 'Okay', 'Good', 'Great', 'Love it'],
     messageLabel: 'Message',
     messagePlaceholder: 'Tell us what worked well, what broke, or what feature you want next...',
-    contactLabel: 'Email or GitHub handle (optional)',
-    contactPlaceholder: 'you@example.com or @handle',
+    contactLabel: 'GitHub handle (optional)',
+    contactPlaceholder: '@handle',
     openIssueBtn: 'Open GitHub Issue',
-    sendEmailBtn: 'Send via Email',
-    copyBtn: 'Copy formatted text',
+    copyBtn: 'Copy text',
     copiedBtn: 'Copied!',
     emptyWarning: 'Please add a short message first.',
-    communityTitle: 'Other ways to reach us',
+    communityTitle: 'Other ways to connect',
     pledgeTitle: '1-Week Review Pledge',
     pledgeBody:
       'Every bug report, feature request, or Pull Request is reviewed within 1 week at the latest. If an idea fits SideClick’s local-first philosophy, it ships.',
@@ -485,8 +497,8 @@ export const en: SiteTranslations = {
       issuesDesc: 'Open an issue on koraymers/SideClick',
       prTitle: 'Open a Pull Request',
       prDesc: 'Contribute directly to the MIT codebase',
-      emailTitle: 'Email Koray directly',
-      emailDesc: 'koray.mers@outlook.com',
+      xTitle: 'X (Twitter)',
+      xDesc: '@koraymers',
       coffeeTitle: 'Buy Me a Coffee',
       coffeeDesc: 'Non-profit support for dev tooling',
     },

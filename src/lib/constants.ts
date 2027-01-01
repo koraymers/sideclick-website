@@ -12,7 +12,6 @@ export const SITE_BRAND = {
   allReleasesUrl: 'https://github.com/koraymers/SideClick/releases',
   threatModelUrl: 'https://github.com/koraymers/SideClick/blob/main/THREAT-MODEL.md',
   securityAuditUrl: 'https://github.com/koraymers/SideClick/blob/main/SECURITY_AUDIT.md',
-  email: 'koray.mers@outlook.com',
   coffeeUrl: 'https://buymeacoffee.com/koraymers',
   xUrl: 'https://x.com/koraymers',
   linkedinUrl: 'https://www.linkedin.com/in/koraymersinli',

@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AppWindow,
+  ArrowLeftRight,
+  Check,
+  Copy,
   Cpu,
   HardDrive,
   Keyboard,
@@ -36,7 +39,19 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
   const [activeKey, setActiveKey] = useState<string>('M3');
   const [winLayout, setWinLayout] = useState<WindowLayoutKey>('halves');
   const [activeToken, setActiveToken] = useState<'color' | 'currency' | 'words'>('color');
+  const [copiedTextBar, setCopiedTextBar] = useState(false);
   const [toggles, setToggles] = useState({ awake: true, dock: false, flash: false });
+
+  const copyTextBarOutput = async (val: string) => {
+    try {
+      await navigator.clipboard.writeText(val);
+      setCopiedTextBar(true);
+      trackEvent('suite_text_bar_copied', { token: activeToken });
+      setTimeout(() => setCopiedTextBar(false), 1600);
+    } catch {
+      // ignore
+    }
+  };
 
   const pillarKeys: PillarKey[] = ['input', 'windows', 'text'];
 
@@ -388,61 +403,131 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                     {t.pillars.text.panelBody}
                   </p>
 
-                  {/* Interactive Token Selection */}
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveToken('color');
-                        trackEvent('suite_text_token_clicked', { token: 'color' });
-                      }}
-                      className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
-                        activeToken === 'color'
-                          ? 'bg-[rgba(109,74,255,0.3)] border-[#c8c0ff] text-white'
-                          : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[#d5d9e2]'
-                      }`}
-                    >
-                      <span className="inline-block w-3 h-3 rounded-full bg-[#6D4AFF] mr-2 align-middle" />
-                      {t.pillars.text.sampleColor}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveToken('currency');
-                        trackEvent('suite_text_token_clicked', { token: 'currency' });
-                      }}
-                      className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
-                        activeToken === 'currency'
-                          ? 'bg-[rgba(74,222,128,0.2)] border-[#4ade80] text-white'
-                          : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[#d5d9e2]'
-                      }`}
-                    >
-                      {t.pillars.text.sampleCurrency}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveToken('words');
-                        trackEvent('suite_text_token_clicked', { token: 'words' });
-                      }}
-                      className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
-                        activeToken === 'words'
-                          ? 'bg-[rgba(245,184,65,0.2)] border-[#f5b841] text-white'
-                          : 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.12)] text-[#d5d9e2]'
-                      }`}
-                    >
-                      {t.pillars.text.sampleWords}
-                    </button>
-                  </div>
+                  {/* Realistic Mini macOS Notes Box + Floating Text Bar Popover */}
+                  <div className="mt-6">
+                    <div className="rounded-[20px] bg-[#0d0e12] border border-[rgba(255,255,255,0.14)] overflow-hidden shadow-lg">
+                      {/* Notes Title Bar */}
+                      <div className="flex items-center gap-1.5 px-4 py-2.5 bg-[rgba(255,255,255,0.03)] border-b border-[rgba(255,255,255,0.08)]">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
+                        <span className="mono text-[11px] text-[#8f96a6] ml-2 truncate">
+                          {t.pillars.text.editorHeader}
+                        </span>
+                      </div>
 
-                  {/* Floating Liquid Glass Text Bar Preview */}
-                  <div className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-full ld-glass border-[rgba(200,192,255,0.3)] text-sm text-white">
-                    <Sparkles className="w-4 h-4 text-[#c8c0ff]" />
-                    <span className="mono text-xs">
-                      {activeToken === 'color' && t.pillars.text.colorChip}
-                      {activeToken === 'currency' && t.pillars.text.currencyChip}
-                      {activeToken === 'words' && t.pillars.text.wordsChip}
-                    </span>
+                      {/* Note Body with Inline Clickable Selections */}
+                      <div className="px-4 py-4 sm:px-5 sm:py-5 text-[15px] sm:text-[16px] leading-[1.8] text-[#d5d9e2]">
+                        {t.pillars.text.sentenceParts.beforeColor}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveToken('color');
+                            setCopiedTextBar(false);
+                            trackEvent('suite_text_token_clicked', { token: 'color' });
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md mono text-[13px] sm:text-[14px] transition-all align-baseline ${
+                            activeToken === 'color'
+                              ? 'bg-[rgba(109,74,255,0.34)] ring-1 ring-[#c8c0ff] text-white'
+                              : 'bg-[rgba(109,74,255,0.16)] text-[#d9d4ff] underline decoration-dotted decoration-[#8b6eff] underline-offset-4 hover:bg-[rgba(109,74,255,0.26)]'
+                          }`}
+                        >
+                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#6D4AFF] shrink-0" aria-hidden="true" />
+                          <span>{t.pillars.text.sampleColor}</span>
+                        </button>
+                        {t.pillars.text.sentenceParts.betweenColorAndCurrency}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveToken('currency');
+                            setCopiedTextBar(false);
+                            trackEvent('suite_text_token_clicked', { token: 'currency' });
+                          }}
+                          className={`inline px-1.5 py-0.5 rounded-md mono text-[13px] sm:text-[14px] transition-all ${
+                            activeToken === 'currency'
+                              ? 'bg-[rgba(74,222,128,0.26)] ring-1 ring-[#4ade80] text-white'
+                              : 'bg-[rgba(74,222,128,0.12)] text-[#bef2cc] underline decoration-dotted decoration-[#4ade80] underline-offset-4 hover:bg-[rgba(74,222,128,0.2)]'
+                          }`}
+                        >
+                          {t.pillars.text.sampleCurrency}
+                        </button>
+                        {t.pillars.text.sentenceParts.betweenCurrencyAndWords}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveToken('words');
+                            setCopiedTextBar(false);
+                            trackEvent('suite_text_token_clicked', { token: 'words' });
+                          }}
+                          className={`inline px-1.5 py-0.5 rounded-md text-[14px] sm:text-[15px] font-medium transition-all ${
+                            activeToken === 'words'
+                              ? 'bg-[rgba(245,184,65,0.28)] ring-1 ring-[#f5b841] text-white'
+                              : 'bg-[rgba(245,184,65,0.12)] text-[#fde6a2] underline decoration-dotted decoration-[#f5b841] underline-offset-4 hover:bg-[rgba(245,184,65,0.2)]'
+                          }`}
+                        >
+                          “{t.pillars.text.sampleWords}”
+                        </button>
+                        {t.pillars.text.sentenceParts.afterWords}
+                      </div>
+                    </div>
+
+                    {/* Floating Connected Liquid Glass Text Bar Popover */}
+                    <div className="relative pt-2 pl-3 sm:pl-5">
+                      <span
+                        className="absolute top-[3px] left-8 sm:left-11 w-3 h-3 rotate-45 bg-[#1b1d24] border-l border-t border-[rgba(200,192,255,0.4)] z-10"
+                        aria-hidden="true"
+                      />
+                      <div className="relative inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#1b1d24] border border-[rgba(200,192,255,0.38)] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.8)] max-w-full">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(139,110,255,0.2)] text-[#c8c0ff] mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                          <Sparkles className="w-3 h-3" aria-hidden="true" />
+                          {t.pillars.text.barLabel}
+                        </span>
+
+                        <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] mono text-white min-w-0">
+                          {activeToken === 'color' && (
+                            <>
+                              <span className="w-3 h-3 rounded-full bg-[#6D4AFF] ring-1 ring-white/40 shrink-0" aria-hidden="true" />
+                              <span className="break-words">{t.pillars.text.colorChip}</span>
+                            </>
+                          )}
+                          {activeToken === 'currency' && (
+                            <>
+                              <ArrowLeftRight className="w-3.5 h-3.5 text-[#4ade80] shrink-0" aria-hidden="true" />
+                              <span className="break-words">{t.pillars.text.currencyChip}</span>
+                            </>
+                          )}
+                          {activeToken === 'words' && (
+                            <>
+                              <span className="text-[11px] font-bold px-1 rounded bg-[rgba(245,184,65,0.2)] text-[#f5b841] shrink-0">
+                                Aa
+                              </span>
+                              <span className="break-words">{t.pillars.text.wordsChip}</span>
+                            </>
+                          )}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyTextBarOutput(
+                              activeToken === 'color'
+                                ? t.pillars.text.colorCopyValue
+                                : activeToken === 'currency'
+                                  ? t.pillars.text.currencyCopyValue
+                                  : t.pillars.text.wordsCopyValue
+                            )
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[rgba(255,255,255,0.09)] hover:bg-[rgba(255,255,255,0.16)] border border-[rgba(255,255,255,0.14)] text-[11px] font-semibold text-white transition-colors shrink-0"
+                        >
+                          {copiedTextBar ? (
+                            <Check className="w-3 h-3 text-[#4ade80]" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3 h-3 opacity-80" aria-hidden="true" />
+                          )}
+                          <span>{copiedTextBar ? t.pillars.text.copiedAction : t.pillars.text.copyAction}</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

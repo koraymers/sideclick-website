@@ -99,7 +99,6 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
   };
 
   const featuresUrl = getLocalizedPath(locale, 'features');
-  const darkChars = [...dark.cutoutWords[0], ' ', ...dark.cutoutWords[1]];
   const activePreviewApp = automations.profiles[previewAppIdx] ?? automations.profiles[0];
 
   return (
@@ -267,23 +266,35 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
               <p className="mono text-[12px] tracking-[0.22em] uppercase text-[var(--t3)] mb-6">
                 {dark.eyebrow}
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label={`${dark.cutoutWords[0]} ${dark.cutoutWords[1]}`}>
-                {darkChars.map((ch, idx) => {
-                  if (ch === ' ') {
-                    return <span key={`sp-${idx}`} className="w-4 sm:w-8" aria-hidden="true" />;
-                  }
-                  const st = CUTOUT_STYLES[idx % CUTOUT_STYLES.length];
+              <div
+                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5 sm:gap-x-7"
+                aria-label={`${dark.cutoutWords[0]} ${dark.cutoutWords[1]}`}
+              >
+                {dark.cutoutWords.map((word, wordIdx) => {
+                  const charOffset = dark.cutoutWords
+                    .slice(0, wordIdx)
+                    .reduce((sum, w) => sum + w.length + 1, 0);
                   return (
                     <span
-                      key={`ch-${idx}`}
-                      className={`ld-cutout ${st.serif ? 'serif' : 'font-bold'}`}
-                      style={{
-                        backgroundColor: st.bg,
-                        color: st.fg,
-                        transform: `rotate(${st.rot}deg)`,
-                      }}
+                      key={`${word}-${wordIdx}`}
+                      className="inline-flex flex-nowrap items-center gap-1 sm:gap-2.5"
                     >
-                      {ch}
+                      {[...word].map((ch, localIdx) => {
+                        const st = CUTOUT_STYLES[(charOffset + localIdx) % CUTOUT_STYLES.length];
+                        return (
+                          <span
+                            key={`ch-${wordIdx}-${localIdx}`}
+                            className={`ld-cutout ${st.serif ? 'serif' : 'font-bold'}`}
+                            style={{
+                              backgroundColor: st.bg,
+                              color: st.fg,
+                              transform: `rotate(${st.rot}deg)`,
+                            }}
+                          >
+                            {ch}
+                          </span>
+                        );
+                      })}
                     </span>
                   );
                 })}

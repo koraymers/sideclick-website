@@ -1,0 +1,779 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* =========================================================================
+   SideClick Design System — Graphyn 1-1 Structure + Studio Violet Identity
+   Native browser cursor preserved everywhere (no custom cursor overrides).
+   ========================================================================= */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    transition: background-color 220ms var(--ez), color 220ms var(--ez);
+  }
+
+  button,
+  a,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Shared Constants ---------- */
+:root,
+.ld-pg {
+  /* SideClick Studio Violet blended with Graphyn soft lavender */
+  --violet: #6d4aff;
+  --violet-hover: #5b38ee;
+  --violet-bright: #8b6eff;
+  --lav: #c8c0ff;
+  --lavh: #b7adff;
+
+  --ok: #28c840;
+  --ok-bright: #4ade80;
+  --wait: #febc2e;
+  --fail: #ff5f57;
+  --cream: #f3ebdd;
+  --ez: cubic-bezier(0.4, 0, 0.2, 1);
+  --ez-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Light Theme (SideClick Light Canvas + Studio Violet) ---------- */
+html.ld-th-light,
+.ld-th-light {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --bg2: #ffffff;
+  --card: #ffffff;
+  --card-elev: #ffffff;
+  --slot: #f3f2ee;
+  --b2: #eceef4;
+  --b2h: #e0e3ec;
+
+  --ink: #14161b;
+  --t2: rgba(20, 22, 27, 0.7);
+  --t3: rgba(20, 22, 27, 0.48);
+  --b2t: #14161b;
+
+  --inv: #14161b;
+  --invt: #ffffff;
+  --invh: #2a2d36;
+
+  --line: rgba(20, 22, 27, 0.08);
+  --line2: rgba(20, 22, 27, 0.16);
+  --slotb: rgba(20, 22, 27, 0.28);
+
+  --gbg: rgba(255, 255, 255, 0.86);
+  --gbr: rgba(20, 22, 27, 0.09);
+  --ghi: rgba(255, 255, 255, 0.96);
+  --gsh: 0 1px 2px rgba(20, 22, 27, 0.05), 0 14px 34px -14px rgba(20, 22, 27, 0.2);
+
+  --accent: #6d4aff;
+  --lavt: #5333d6;
+  --lavw: rgba(109, 74, 255, 0.1);
+  --lavr: rgba(109, 74, 255, 0.28);
+
+  --okt: #0f6f3c;
+  --okw: rgba(40, 200, 64, 0.13);
+  --waitt: #9a5b00;
+  --waitw: rgba(254, 188, 46, 0.18);
+  --failt: #b82125;
+  --failw: rgba(255, 95, 87, 0.12);
+
+  --rc-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.8) 55%, rgba(255, 255, 255, 0.88) 100%);
+  --rc-hi: rgba(255, 255, 255, 0.94);
+  --rc-card: rgba(255, 255, 255, 0.92);
+  --rc-badge: rgba(255, 255, 255, 0.78);
+  --plangrad:
+    radial-gradient(62% 56% at 28% 42%, rgba(109, 74, 255, 0.22) 0%, transparent 70%),
+    radial-gradient(54% 48% at 72% 58%, rgba(254, 188, 46, 0.34) 0%, transparent 70%),
+    radial-gradient(48% 52% at 50% 80%, rgba(40, 200, 64, 0.2) 0%, transparent 70%),
+    radial-gradient(44% 44% at 68% 28%, rgba(200, 192, 255, 0.56) 0%, transparent 70%),
+    #f4f5f8;
+}
+
+/* ---------- Dark Theme (SideClick Obsidian + Studio Violet Glow) ---------- */
+html.ld-th-dark,
+.ld-th-dark,
+.ld-dark-scope {
+  color-scheme: dark;
+  --bg: #111216;
+  --bg2: #14161b;
+  --card: #1b1d24;
+  --card-elev: #23262f;
+  --slot: rgba(255, 255, 255, 0.05);
+  --b2: #23262f;
+  --b2h: #2d313d;
+
+  --ink: #f2f3f7;
+  --t2: rgba(242, 243, 247, 0.72);
+  --t3: #8f96a6;
+  --b2t: #d5d9e2;
+
+  --inv: #f2f3f7;
+  --invt: #111216;
+  --invh: #e2e4ec;
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --slotb: rgba(255, 255, 255, 0.24);
+
+  --gbg: rgba(20, 22, 27, 0.78);
+  --gbr: rgba(255, 255, 255, 0.13);
+  --ghi: rgba(255, 255, 255, 0.14);
+  --gsh: 0 18px 44px -16px rgba(0, 0, 0, 0.85);
+
+  --accent: #8b6eff;
+  --lavt: #c8c0ff;
+  --lavw: rgba(139, 110, 255, 0.16);
+  --lavr: rgba(200, 192, 255, 0.34);
+
+  --okt: #4ade80;
+  --okw: rgba(74, 222, 128, 0.14);
+  --waitt: #f5b841;
+  --waitw: rgba(245, 184, 65, 0.14);
+  --failt: #f87171;
+  --failw: rgba(248, 113, 113, 0.14);
+
+  --rc-bg: linear-gradient(160deg, rgba(35, 38, 47, 0.88) 0%, rgba(20, 22, 27, 0.78) 55%, rgba(27, 29, 36, 0.85) 100%);
+  --rc-hi: rgba(255, 255, 255, 0.14);
+  --rc-card: rgba(27, 29, 36, 0.9);
+  --rc-badge: rgba(255, 255, 255, 0.08);
+  --plangrad:
+    radial-gradient(60% 56% at 28% 44%, rgba(109, 74, 255, 0.36) 0%, transparent 72%),
+    radial-gradient(50% 46% at 72% 60%, rgba(245, 184, 65, 0.18) 0%, transparent 72%),
+    radial-gradient(48% 48% at 50% 80%, rgba(74, 222, 128, 0.14) 0%, transparent 72%),
+    radial-gradient(44% 44% at 68% 26%, rgba(139, 110, 255, 0.24) 0%, transparent 72%),
+    #111216;
+}
+
+/* Wordmark automatic theme switching */
+.sc-wordmark-dark {
+  display: none;
+}
+.sc-wordmark-light {
+  display: block;
+}
+html.ld-th-dark .sc-wordmark-dark,
+.ld-dark-scope .sc-wordmark-dark {
+  display: block;
+}
+html.ld-th-dark .sc-wordmark-light,
+.ld-dark-scope .sc-wordmark-light {
+  display: none;
+}
+
+/* ---------- Typography Helpers ---------- */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.ui {
+  font-family: var(--font-ui);
+}
+
+.ld-h1 {
+  font-size: clamp(42px, 6vw, 84px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.ld-h2 {
+  font-size: clamp(36px, 4.7vw, 66px);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.ld-h3 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Glassmorphism & Cards ---------- */
+.ld-glass {
+  background: var(--gbg);
+  border: 1px solid var(--gbr);
+  box-shadow: var(--gsh), inset 0 1px 0 var(--ghi);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+.ld-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 50px -30px rgba(0, 0, 0, 0.28);
+}
+
+/* Cream 4-way sticker outline for editorial SVGs on dark surfaces */
+.ld-dark-scope .ico-sticker,
+html.ld-th-dark .ico-sticker {
+  filter:
+    drop-shadow(1.3px 0 0 #f3ebdd)
+    drop-shadow(-1.3px 0 0 #f3ebdd)
+    drop-shadow(0 1.3px 0 #f3ebdd)
+    drop-shadow(0 -1.3px 0 #f3ebdd);
+}
+
+/* ---------- Floating Pill Navbar ---------- */
+.ld-nav-wrap {
+  position: fixed;
+  top: 20px;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.ld-nav {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 900px;
+  height: 58px;
+  border-radius: 999px;
+  padding: 0 8px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t2);
+  padding: 8px 13px;
+  border-radius: 999px;
+  transition: background-color 180ms var(--ez), color 180ms var(--ez);
+  white-space: nowrap;
+}
+.ld-nav-link:hover,
+.ld-nav-link[data-active='true'] {
+  color: var(--ink);
+  background: var(--b2);
+}
+
+/* ---------- Buttons & Brutalist Tilted Badge ---------- */
+.ld-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--inv);
+  color: var(--invt);
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 150ms var(--ez-spring), background-color 180ms var(--ez), box-shadow 180ms var(--ez);
+  white-space: nowrap;
+}
+.ld-btn-primary:hover {
+  background: var(--invh);
+  transform: translateY(-1px);
+}
+.ld-btn-primary:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+.ld-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--b2);
+  color: var(--b2t);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 180ms var(--ez), border-color 180ms var(--ez), transform 150ms var(--ez-spring);
+  white-space: nowrap;
+}
+.ld-btn-secondary:hover {
+  background: var(--b2h);
+  border-color: var(--line2);
+  transform: translateY(-1px);
+}
+
+.ld-rt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #4ade80;
+  color: #0a0a0a;
+  border: 2px solid #0a0a0a;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #0a0a0a;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transform: rotate(-2.5deg);
+  transition: transform 200ms var(--ez-spring), box-shadow 200ms var(--ez-spring);
+}
+.ld-rt:hover {
+  transform: rotate(0deg) translateY(-2px) scale(1.03);
+  box-shadow: 4px 5px 0 #0a0a0a;
+}
+
+/* ---------- Hero Light Clickable Slots ---------- */
+.ld-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.32em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+  margin: 0 0.06em;
+  background: var(--slot);
+  border: 1.5px dashed var(--slotb);
+  border-radius: 0.16em;
+  transition: background-color 180ms var(--ez), border-color 180ms var(--ez), border-style 180ms var(--ez), transform 180ms var(--ez-spring);
+}
+.ld-slot:hover {
+  background: var(--lavw);
+  border-color: var(--accent);
+  border-style: solid;
+}
+.ld-slot .slot-svg {
+  width: 62%;
+  height: 62%;
+  transition: transform 220ms var(--ez-spring);
+}
+.ld-slot:hover .slot-svg {
+  transform: rotate(-5deg) scale(1.07);
+}
+.ld-slot-dot {
+  position: absolute;
+  top: 0.08em;
+  right: 0.08em;
+  width: 0.14em;
+  height: 0.14em;
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bg);
+}
+
+.ld-tipcap {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.25);
+  transition: opacity 160ms var(--ez), transform 160ms var(--ez);
+  z-index: 10;
+}
+.ld-slot:hover .ld-tipcap,
+.ld-slot:focus-visible .ld-tipcap {
+  opacity: 1;
+  transform: translateX(-50%) translateY(2px);
+}
+
+/* ---------- Dark Hero Cutout Letter Cards ---------- */
+.ld-cutout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(38px, 5.8vw, 76px);
+  height: clamp(50px, 7.6vw, 98px);
+  padding: 0 clamp(6px, 0.9vw, 12px);
+  border-radius: 14px;
+  font-size: clamp(28px, 4.8vw, 64px);
+  line-height: 1;
+  border: 2px solid #0a0a0a;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+  transition: transform 200ms var(--ez-spring);
+  user-select: none;
+}
+.ld-cutout:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.06) !important;
+}
+
+/* ---------- Tactile 3D Mechanical Keycaps ---------- */
+.ld-kbd-board {
+  background: #f3ebdd;
+  border: 2.5px solid #141414;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  transform: rotate(-3deg);
+  transition: transform 260ms var(--ez-spring);
+}
+.ld-kbd-board:hover {
+  transform: rotate(-1.5deg);
+}
+
+.ld-key {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fbf7f0;
+  color: #141414;
+  border: 2px solid #141414;
+  border-radius: 11px;
+  box-shadow: 0 5px 0 #141414;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  transition: transform 90ms var(--ez), box-shadow 90ms var(--ez), background-color 140ms var(--ez);
+  user-select: none;
+}
+.ld-key:hover {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #141414;
+}
+.ld-key:active,
+.ld-key[data-pressed='true'] {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 #141414;
+}
+.ld-key-lav {
+  background: #c8c0ff;
+}
+.ld-key-ok {
+  background: #4ade80;
+}
+.ld-key-coral {
+  background: #ffb4af;
+}
+.ld-key-amber {
+  background: #ffe08a;
+}
+
+/* ---------- Dark Inset Bento Sections (#suite & closing) ---------- */
+.ld-fit {
+  margin: 0 16px;
+  border-radius: 40px;
+  background: #111216;
+  color: #f2f3f7;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.ld-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(56px, 1fr) 210px minmax(56px, 1fr) minmax(240px, 310px);
+  align-items: center;
+  gap: 0;
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.ld-fit-panel {
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+  border-radius: 36px;
+  padding: 40px;
+  min-height: 440px;
+}
+
+/* ---------- Serrated Release Receipt ---------- */
+.ld-plan-bg {
+  background: var(--plangrad);
+}
+
+.ld-rcpt {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 32px 30px 44px;
+  border-radius: 30px 30px 0 0;
+  background: var(--rc-bg);
+  border: 1px solid var(--gbr);
+  border-bottom: none;
+  box-shadow: 0 28px 60px -28px rgba(20, 22, 27, 0.35), inset 0 1px 0 var(--rc-hi);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  -webkit-mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(circle at 12px 100%, transparent 9px, #000 9.5px);
+  mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(circle at 12px 100%, transparent 9px, #000 9.5px);
+  -webkit-mask-size: 100% calc(100% - 12px), 24px 12px;
+  mask-size: 100% calc(100% - 12px), 24px 12px;
+  -webkit-mask-position: top, bottom;
+  mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+}
+
+.ld-perf {
+  height: 0;
+  border-top: 2px dashed var(--line2);
+  margin: 22px -30px;
+  position: relative;
+}
+
+/* ---------- Graphyn Keyframe Animations ---------- */
+@keyframes ld-ants {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.ld-ants {
+  stroke-dasharray: 5 7;
+  animation: ld-ants 0.9s linear infinite;
+}
+
+@keyframes ld-breath {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.ld-breath {
+  animation: ld-breath 1.4s ease-in-out infinite;
+}
+
+@keyframes ld-floaty {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.ld-floaty {
+  animation: ld-floaty 5.5s ease-in-out infinite;
+}
+
+@keyframes ld-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+.ld-print {
+  animation: ld-print 0.52s var(--ez-spring) both;
+}
+
+@keyframes ld-swapin {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ld-swapin {
+  animation: ld-swapin 0.28s var(--ez-spring) both;
+}
+
+@keyframes ld-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ld-spin {
+  animation: ld-spin 22s linear infinite;
+}
+
+/* ---------- Mobile Sticky Download Bar ---------- */
+.ld-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+  transform: translateY(110%);
+  transition: transform 260ms var(--ez-spring);
+  pointer-events: none;
+}
+.ld-sticky[data-show='1'] {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ---------- Scroll-snap helpers for mobile ---------- */
+.ld-scroll-snap {
+  display: grid;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1120px) {
+  .ld-stage {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .ld-wires {
+    display: none;
+  }
+  .ld-fit-panel {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 960px) {
+  .ld-fit {
+    margin: 0 10px;
+    border-radius: 32px;
+  }
+  .ld-hide-sm {
+    display: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .ld-nav {
+    height: 52px;
+    padding: 0 6px 0 14px;
+  }
+  .ld-hero-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px auto 14px;
+    max-width: 310px;
+  }
+  .ld-slot {
+    width: 100%;
+    height: 100px;
+    margin: 0;
+    padding: 10px 8px;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 18px;
+    font-size: 32px;
+  }
+  .ld-slot .slot-svg {
+    width: 40px;
+    height: 40px;
+  }
+  .ld-slot-dot {
+    top: 10px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+  }
+  .ld-tipcap {
+    opacity: 1;
+    position: static;
+    transform: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin-top: 0;
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+    max-width: 100%;
+    white-space: normal;
+    color: var(--t2);
+  }
+  .ld-slot:hover .ld-tipcap {
+    transform: none;
+  }
+  .ld-scroll-snap {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .ld-scroll-snap::-webkit-scrollbar {
+    display: none;
+  }
+  .ld-scroll-snap > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .ld-fit-panel {
+    padding: 22px 18px;
+    border-radius: 26px;
+    min-height: 0;
+  }
+  .ld-rcpt {
+    padding: 26px 20px 38px;
+  }
+  .ld-perf {
+    margin: 18px -20px;
+  }
+}
+
+/* ---------- Reduced Motion & Transparency Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ld-glass,
+  .ld-rcpt {
+    background: var(--card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

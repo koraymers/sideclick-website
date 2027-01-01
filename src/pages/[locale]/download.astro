@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DownloadCenter } from '../../components/DownloadCenter';
+import { ClosingBanner } from '../../components/ClosingBanner';
+import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
+import {
+  buildBreadcrumbSchema,
+  buildHowToSchema,
+  buildSoftwareApplicationSchema,
+} from '../../lib/seo';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as LocaleCode;
+const t = getTranslations(locale);
+const siteUrl = Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev';
+const schemas = [
+  buildSoftwareApplicationSchema(siteUrl, locale, t),
+  buildHowToSchema(siteUrl, locale, t),
+  buildBreadcrumbSchema(siteUrl, locale, 'download', t.nav.download),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route="download"
+  title={t.meta.download.title}
+  description={t.meta.download.description}
+  t={t}
+  jsonLd={schemas}
+>
+  <section class="pt-[136px] pb-20 px-4 sm:px-6">
+    <div class="max-w-[1040px] mx-auto">
+      <div class="text-center max-w-[740px] mx-auto mb-12">
+        <p class="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
+          {t.downloadPage.eyebrow}
+        </p>
+        <h1 class="ld-h1 text-[var(--ink)]">{t.downloadPage.h1}</h1>
+        <p class="mt-5 text-[18px] leading-relaxed text-[var(--t2)]">
+          {t.downloadPage.subtitle}
+        </p>
+      </div>
+
+      <DownloadCenter client:load t={t.downloadPage} />
+    </div>
+  </section>
+
+  <ClosingBanner t={t.closing} />
+</BaseLayout>

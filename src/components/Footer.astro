@@ -1,0 +1,125 @@
+---
+import {
+  LOCALE_COOKIE_NAME,
+  SUPPORTED_LOCALES,
+  getLocalizedPath,
+  type LocaleCode,
+  type SiteRoute,
+} from '../i18n/config';
+import type { SiteTranslations } from '../i18n/types';
+import { SITE_BRAND } from '../lib/constants';
+
+interface Props {
+  locale: LocaleCode;
+  route: SiteRoute;
+  t: SiteTranslations;
+}
+
+const { locale, route, t } = Astro.props;
+---
+
+<footer class="px-4 sm:px-6 pt-8 pb-24 sm:pb-12">
+  <div class="max-w-[1240px] mx-auto border-t border-[var(--line)] pt-10 flex flex-col gap-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-sm">
+        <a href={getLocalizedPath(locale, '')} class="inline-block" aria-label="SideClick">
+          <img
+            src="/brand/wordmark-light.webp"
+            alt="SideClick"
+            width={112}
+            height={28}
+            class="sc-wordmark-light h-7 w-auto"
+          />
+          <img
+            src="/brand/wordmark-dark.webp"
+            alt="SideClick"
+            width={112}
+            height={28}
+            class="sc-wordmark-dark h-7 w-auto"
+          />
+        </a>
+        <p class="text-[13px] text-[var(--t2)] leading-relaxed">{t.footer.tagline}</p>
+      </div>
+
+      {/* Pages Links (2x2 on small mobile, inline row on desktop) */}
+      <nav aria-label={t.footer.linksLabel} class="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-2">
+        <a href={getLocalizedPath(locale, 'features')} class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1">
+          {t.nav.features}
+        </a>
+        <a href={getLocalizedPath(locale, 'download')} class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1">
+          {t.nav.download}
+        </a>
+        <a href={getLocalizedPath(locale, 'privacy')} class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1">
+          {t.nav.privacy}
+        </a>
+        <a href={getLocalizedPath(locale, 'support')} class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1">
+          {t.nav.support}
+        </a>
+        <a
+          href={SITE_BRAND.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1"
+        >
+          GitHub
+        </a>
+        <a
+          href="/llms.txt"
+          class="text-[14px] mono text-[12px] text-[var(--t3)] hover:text-[var(--ink)] py-1.5"
+        >
+          llms.txt
+        </a>
+      </nav>
+    </div>
+
+    {/* Languages & Socials Row */}
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-6 border-t border-[var(--line)]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        {SUPPORTED_LOCALES.map((loc) => (
+          <a
+            href={getLocalizedPath(loc.code, route)}
+            data-locale-link={loc.code}
+            class={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+              loc.code === locale
+                ? 'bg-[var(--lavw)] text-[var(--lavt)] font-semibold'
+                : 'text-[var(--t3)] hover:text-[var(--ink)] hover:bg-[var(--b2)]'
+            }`}
+          >
+            {loc.nativeName}
+          </a>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-[13px] text-[var(--t2)]">
+        <a href={SITE_BRAND.xUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+          X
+        </a>
+        <a href={SITE_BRAND.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+          LinkedIn
+        </a>
+        <a href={`mailto:${SITE_BRAND.email}`} class="hover:text-[var(--ink)]">
+          Email
+        </a>
+        <a href={SITE_BRAND.coffeeUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+          Buy Me a Coffee
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[var(--t3)]">
+      <p>{t.footer.copyright}</p>
+      <p>{t.footer.notAffiliated}</p>
+    </div>
+  </div>
+</footer>
+
+<script is:inline define:vars={{ cookieName: LOCALE_COOKIE_NAME }}>
+  document.querySelectorAll('[data-locale-link]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const code = el.getAttribute('data-locale-link');
+      if (code) {
+        document.cookie = `${cookieName}=${encodeURIComponent(code)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      }
+    });
+  });
+</script>

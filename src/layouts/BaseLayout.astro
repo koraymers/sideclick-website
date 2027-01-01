@@ -1,0 +1,125 @@
+---
+import '../styles/tokens.css';
+import {
+  getAlternateLinks,
+  getLocaleMeta,
+  getLocalizedPath,
+  type LocaleCode,
+  type SiteRoute,
+} from '../i18n/config';
+import type { SiteTranslations } from '../i18n/types';
+import { Navbar } from '../components/Navbar';
+import { StickyDownloadBar } from '../components/StickyDownloadBar';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  locale: LocaleCode;
+  route: SiteRoute;
+  title: string;
+  description: string;
+  t: SiteTranslations;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const { locale, route, title, description, t, jsonLd } = Astro.props;
+const siteUrl = (Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev').replace(/\/+$/, '');
+const meta = getLocaleMeta(locale);
+const canonical = `${siteUrl}${getLocalizedPath(locale, route)}`;
+const alternates = getAlternateLinks(route, siteUrl);
+const ogImage = `${siteUrl}/og-image.png`;
+const cfAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={meta.bcp47} dir={meta.dir} class="ld-th-light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111216" />
+    <meta name="author" content="Koray Mersinli" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+    <!-- Canonical & 8-Language hreflang + x-default -->
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+
+    <!-- AI / LLM Markdown Discovery -->
+    <link rel="alternate" type="text/markdown" href={`/${locale}/llms.md`} title={`SideClick (${meta.englishName}) Markdown Summary`} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="SideClick llms.txt" />
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title="SideClick Full Documentation" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SideClick" />
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SideClick — All-in-One Native macOS Productivity Suite" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@koraymers" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- No-FOUC Theme Initialization -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sideclick-theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.classList.remove('ld-th-light', 'ld-th-dark');
+          document.documentElement.classList.add(theme === 'dark' ? 'ld-th-dark' : 'ld-th-light');
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data (JSON-LD) -->
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <!-- Optional Privacy-First Cloudflare Web Analytics (zero Firebase, zero cookies) -->
+    {cfAnalyticsToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+      />
+    )}
+  </head>
+  <body class="ld-pg min-h-screen flex flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--inv)] focus:text-[var(--invt)]"
+    >
+      Skip to content
+    </a>
+
+    <Navbar client:load locale={locale} route={route} t={t.nav} />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} route={route} t={t} />
+    <StickyDownloadBar client:idle label={t.heroLight.primaryCta} />
+  </body>
+</html>

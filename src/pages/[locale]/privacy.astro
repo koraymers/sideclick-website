@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ClosingBanner } from '../../components/ClosingBanner';
+import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
+import { SITE_BRAND } from '../../lib/constants';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as LocaleCode;
+const t = getTranslations(locale);
+const siteUrl = Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev';
+const schemas = [
+  buildBreadcrumbSchema(siteUrl, locale, 'privacy', t.nav.privacy),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route="privacy"
+  title={t.meta.privacy.title}
+  description={t.meta.privacy.description}
+  t={t}
+  jsonLd={schemas}
+>
+  <section class="pt-[136px] pb-20 px-4 sm:px-6">
+    <div class="max-w-[1080px] mx-auto space-y-14">
+      <div class="text-center max-w-[780px] mx-auto">
+        <p class="mono text-[11px] uppercase tracking-[0.18em] text-[var(--lavt)] mb-3">
+          {t.privacyPage.eyebrow}
+        </p>
+        <h1 class="ld-h1 text-[var(--ink)]">{t.privacyPage.h1}</h1>
+        <p class="mt-5 text-[18px] leading-relaxed text-[var(--t2)]">
+          {t.privacyPage.subtitle}
+        </p>
+      </div>
+
+      {/* 4 Core Privacy Pillars */}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {t.privacyPage.pillars.map((pillar) => (
+          <div class="ld-card rounded-[26px] p-6">
+            <h2 class="text-[17px] font-semibold text-[var(--ink)]">{pillar.title}</h2>
+            <p class="mt-2 text-[14px] leading-relaxed text-[var(--t2)]">{pillar.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Long Explanatory Deep Dive: System & App Protection Override (macOS 27+) */}
+      <article class="ld-card rounded-[32px] p-7 sm:p-10 border-[var(--lavr)]">
+        <span class="inline-flex px-3 py-1 rounded-full bg-[var(--lavw)] text-[var(--lavt)] mono text-[11px] font-semibold mb-4">
+          macOS 27+
+        </span>
+        <h2 class="text-[26px] sm:text-[30px] font-semibold tracking-tight text-[var(--ink)] mb-4">
+          {t.privacyPage.overrideDeepDiveTitle}
+        </h2>
+        <div class="space-y-4 text-[16px] leading-relaxed text-[var(--t2)]">
+          {t.privacyPage.overrideDeepDiveBody.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      </article>
+
+      {/* Explanatory Deep Dive: Screen & System Audio Recording */}
+      <article class="ld-card rounded-[32px] p-7 sm:p-10">
+        <span class="inline-flex px-3 py-1 rounded-full bg-[var(--okw)] text-[var(--okt)] mono text-[11px] font-semibold mb-4">
+          Optional
+        </span>
+        <h2 class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-[var(--ink)] mb-4">
+          {t.privacyPage.audioDeepDiveTitle}
+        </h2>
+        <div class="space-y-3 text-[16px] leading-relaxed text-[var(--t2)]">
+          {t.privacyPage.audioDeepDiveBody.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      </article>
+
+      {/* Permissions Table */}
+      <div>
+        <div class="mb-6">
+          <h2 class="text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+            {t.privacyPage.permissionsTitle}
+          </h2>
+          <p class="mt-2 text-[15px] text-[var(--t2)]">{t.privacyPage.permissionsSubtitle}</p>
+        </div>
+        <div class="ld-card rounded-[28px] overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[700px]">
+              <thead>
+                <tr class="border-b border-[var(--line)] bg-[var(--slot)]">
+                  {t.privacyPage.permissionsHeaders.map((h) => (
+                    <th class="px-5 py-4 mono text-[11px] uppercase tracking-wider text-[var(--t3)] font-semibold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {t.privacyPage.permissionsRows.map((row) => (
+                  <tr class="border-b border-[var(--line)] last:border-b-0">
+                    <td class="px-5 py-4 text-[14px] font-semibold text-[var(--ink)]">{row.name}</td>
+                    <td class="px-5 py-4 text-[13px] text-[var(--t2)]">{row.scope}</td>
+                    <td class="px-5 py-4">
+                      <span class="px-2.5 py-1 rounded-full bg-[var(--slot)] border border-[var(--line2)] mono text-[11px] font-medium text-[var(--ink)] whitespace-nowrap">
+                        {row.required}
+                      </span>
+                    </td>
+                    <td class="px-5 py-4 text-[13px] leading-relaxed text-[var(--t2)]">{row.details}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Network Policy & Audit Links */}
+      <div class="ld-card rounded-[28px] p-7 sm:p-9">
+        <h2 class="text-[22px] font-semibold text-[var(--ink)] mb-3">
+          {t.privacyPage.networkTitle}
+        </h2>
+        <p class="text-[15px] leading-relaxed text-[var(--t2)] mb-6">
+          {t.privacyPage.networkBody}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={SITE_BRAND.securityAuditUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ld-btn-primary h-11 px-5 text-sm"
+          >
+            {t.privacyPage.auditCta}
+          </a>
+          <a
+            href={SITE_BRAND.threatModelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ld-btn-secondary h-11 px-5 text-sm"
+          >
+            {t.privacyPage.threatModelCta}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ClosingBanner t={t.closing} />
+</BaseLayout>

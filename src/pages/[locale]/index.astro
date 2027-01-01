@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DualHero } from '../../components/DualHero';
+import { ComparisonGrid } from '../../components/ComparisonGrid';
+import { InteractiveSuiteBento } from '../../components/InteractiveSuiteBento';
+import { AutomationsSection } from '../../components/AutomationsSection';
+import { ReleaseReceiptSection } from '../../components/ReleaseReceiptSection';
+import { FaqSection } from '../../components/FaqSection';
+import { QuickFeedbackSection } from '../../components/QuickFeedbackSection';
+import { ClosingBanner } from '../../components/ClosingBanner';
+import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
+import {
+  buildFaqSchema,
+  buildSoftwareApplicationSchema,
+  buildWebSiteSchema,
+} from '../../lib/seo';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as LocaleCode;
+const t = getTranslations(locale);
+const siteUrl = Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev';
+const schemas = [
+  buildSoftwareApplicationSchema(siteUrl, locale, t),
+  buildWebSiteSchema(siteUrl, locale, t),
+  buildFaqSchema(t),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  route=""
+  title={t.meta.home.title}
+  description={t.meta.home.description}
+  t={t}
+  jsonLd={schemas}
+>
+  <DualHero client:load locale={locale} light={t.heroLight} dark={t.heroDark} />
+  <ComparisonGrid client:load t={t.comparison} />
+  <InteractiveSuiteBento client:load t={t.suite} />
+  <AutomationsSection client:load t={t.automations} />
+  <ReleaseReceiptSection client:load locale={locale} t={t.receipt} />
+  <FaqSection client:load t={t.faq} />
+  <QuickFeedbackSection client:load t={t.feedback} />
+  <ClosingBanner t={t.closing} />
+</BaseLayout>

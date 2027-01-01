@@ -1,0 +1,18 @@
+/**
+ * Centralized Font Configuration
+ * -------------------------------------------------------------------------
+ * To swap fonts in the future, replace the @fontsource imports below (or
+ * in src/layouts/BaseLayout.astro) and update ONLY --font-sans,
+ * --font-serif, and --font-mono. Components reference only these tokens.
+ */
+@import '@fontsource-variable/host-grotesk';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  --font-sans: 'Host Grotesk Variable', 'Host Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+}

@@ -5,7 +5,7 @@ import { buildMarkdownDossier } from '../lib/seo';
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
-  const siteUrl = site?.toString() || 'https://sideclick.misuralo.workers.dev';
+  const siteUrl = site?.toString() || 'https://sideclick.pages.dev';
   const enDossier = buildMarkdownDossier(siteUrl, 'en', getTranslations('en'));
   const trSummary = [
     '',

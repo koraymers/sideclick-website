@@ -5,7 +5,7 @@ import { SITE_BRAND } from '../lib/constants';
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
-  const siteUrl = (site?.toString() || 'https://sideclick.misuralo.workers.dev').replace(/\/+$/, '');
+  const siteUrl = (site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
   const body = `# SideClick
 
 > All-in-one, privacy-first native macOS productivity suite (Swift 6). Combines 11 everyday macOS tools in one calm, 100% local, MIT open-source app with zero telemetry, zero subscriptions, and zero background AI.

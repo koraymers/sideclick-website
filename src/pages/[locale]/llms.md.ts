@@ -11,7 +11,7 @@ export function getStaticPaths() {
 export const GET: APIRoute = ({ params, site }) => {
   const locale = params.locale as LocaleCode;
   const t = getTranslations(locale);
-  const siteUrl = site?.toString() || 'https://sideclick.misuralo.workers.dev';
+  const siteUrl = site?.toString() || 'https://sideclick.pages.dev';
   const markdown = buildMarkdownDossier(siteUrl, locale, t);
 
   return new Response(markdown, {

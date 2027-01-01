@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
-  const siteUrl = (site?.toString() || 'https://sideclick.misuralo.workers.dev').replace(/\/+$/, '');
+  const siteUrl = (site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
   const body = `User-agent: *
 Allow: /
 

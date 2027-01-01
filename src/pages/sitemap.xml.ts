@@ -9,7 +9,7 @@ import {
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
-  const siteUrl = (site?.toString() || 'https://sideclick.misuralo.workers.dev').replace(/\/+$/, '');
+  const siteUrl = (site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
   const now = new Date().toISOString().slice(0, 10);
 
   const urlEntries: string[] = [];

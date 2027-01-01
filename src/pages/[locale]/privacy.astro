@@ -13,7 +13,7 @@ export function getStaticPaths() {
 
 const locale = Astro.params.locale as LocaleCode;
 const t = getTranslations(locale);
-const siteUrl = Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev';
+const siteUrl = Astro.site?.toString() || 'https://sideclick.pages.dev';
 const schemas = [
   buildBreadcrumbSchema(siteUrl, locale, 'privacy', t.nav.privacy),
 ];

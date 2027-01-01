@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { locale, route, title, description, t, jsonLd } = Astro.props;
-const siteUrl = (Astro.site?.toString() || 'https://sideclick.misuralo.workers.dev').replace(/\/+$/, '');
+const siteUrl = (Astro.site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
 const meta = getLocaleMeta(locale);
 const canonical = `${siteUrl}${getLocalizedPath(locale, route)}`;
 const alternates = getAlternateLinks(route, siteUrl);

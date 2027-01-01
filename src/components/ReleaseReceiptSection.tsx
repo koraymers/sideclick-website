@@ -12,6 +12,7 @@ import {
 import type { SiteTranslations } from '../i18n/types';
 import { getLocalizedPath, type LocaleCode } from '../i18n/config';
 import { FALLBACK_RELEASE, SITE_BRAND, formatBytes, type ReleaseInfo } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
 
 interface ReleaseReceiptSectionProps {
   locale: LocaleCode;
@@ -38,9 +39,11 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
       await navigator.clipboard.writeText(text);
       if (which === 'brew') {
         setCopiedBrew(true);
+        trackEvent('brew_command_copied', { surface: 'receipt', locale });
         setTimeout(() => setCopiedBrew(false), 1800);
       } else {
         setCopiedGk(true);
+        trackEvent('gatekeeper_command_copied', { surface: 'receipt', locale });
         setTimeout(() => setCopiedGk(false), 1800);
       }
     } catch {
@@ -122,7 +125,11 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
 
         {/* Actions */}
         <div className="flex flex-col gap-2.5">
-          <a href="/api/download" className="ld-btn-primary h-12 w-full text-[15px]">
+          <a
+            href="/api/download"
+            data-track-download="receipt"
+            className="ld-btn-primary h-12 w-full text-[15px]"
+          >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>
               {t.downloadBtn} ({release.tagName})
@@ -147,7 +154,11 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
         <div className="mt-4 pt-3 border-t border-[var(--line)] text-left">
           <button
             type="button"
-            onClick={() => setGkOpen((v) => !v)}
+            onClick={() => {
+              const next = !gkOpen;
+              setGkOpen(next);
+              trackEvent('gatekeeper_toggled', { open: next, surface: 'receipt', locale });
+            }}
             className="w-full flex items-center justify-between text-xs font-medium text-[var(--t2)] hover:text-[var(--ink)] py-1"
             aria-expanded={gkOpen}
           >
@@ -193,6 +204,7 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({ lo
             href={SITE_BRAND.coffeeUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="buymeacoffee"
             className="inline-flex items-center gap-1.5 text-[var(--t2)] hover:text-[var(--ink)]"
           >
             <Coffee className="w-3.5 h-3.5 text-[#f5b841]" aria-hidden="true" />

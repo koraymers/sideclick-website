@@ -69,11 +69,6 @@ export const es: SiteTranslations = {
       'Remapea cualquier ratón, activa scroll suave de 120 Hz, organiza ventanas, mejora Cmd+Tab, previsualiza el Dock y usa herramientas de texto locales — gratis y MIT.',
     primaryCta: 'Descargar último DMG',
     badgeText: 'GRATIS · MIT · CERO TELEMETRÍA',
-    cardTitle: '¿Aplicar perfil de VS Code?',
-    cardButtonIdle: 'Activar',
-    cardButtonActive: 'Activo',
-    cardConfirmed: 'Perfil activo localmente · 0 bytes enviados a la nube',
-    cardReset: 'Probar de nuevo',
   },
   comparison: {
     ...en.comparison,

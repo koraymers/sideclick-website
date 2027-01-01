@@ -22,6 +22,7 @@
     "astro": "^7.5.8",
     "lucide-react": "^1.98.0",
     "motion": "^12.0.0",
+    "posthog-js": "^1.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.3.5"

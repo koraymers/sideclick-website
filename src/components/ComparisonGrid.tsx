@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import type { SiteTranslations } from '../i18n/types';
+import { trackEvent } from '../lib/analytics';
 import {
   ComparePrivacyArt,
   CompareScrollArt,
@@ -14,6 +15,11 @@ interface ComparisonGridProps {
 
 export const ComparisonGrid: React.FC<ComparisonGridProps> = ({ t }) => {
   const [withSideClick, setWithSideClick] = useState(true);
+
+  const setMode = (next: boolean) => {
+    setWithSideClick(next);
+    trackEvent('comparison_toggled', { mode: next ? 'with_sideclick' : 'without_sideclick' });
+  };
 
   const renderArt = (id: 'utilities' | 'scroll' | 'windows' | 'privacy') => {
     if (id === 'utilities') return <CompareUtilitiesArt active={withSideClick} />;
@@ -42,7 +48,7 @@ export const ComparisonGrid: React.FC<ComparisonGridProps> = ({ t }) => {
               type="button"
               role="tab"
               aria-selected={!withSideClick}
-              onClick={() => setWithSideClick(false)}
+              onClick={() => setMode(false)}
               className={`relative z-10 rounded-full text-[14px] font-medium transition-colors ${
                 !withSideClick ? 'text-[var(--invt)]' : 'text-[var(--t2)] hover:text-[var(--ink)]'
               }`}
@@ -60,7 +66,7 @@ export const ComparisonGrid: React.FC<ComparisonGridProps> = ({ t }) => {
               type="button"
               role="tab"
               aria-selected={withSideClick}
-              onClick={() => setWithSideClick(true)}
+              onClick={() => setMode(true)}
               className={`relative z-10 rounded-full text-[14px] font-medium transition-colors ${
                 withSideClick ? 'text-[var(--invt)]' : 'text-[var(--t2)] hover:text-[var(--ink)]'
               }`}

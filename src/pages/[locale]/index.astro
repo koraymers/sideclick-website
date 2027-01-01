@@ -39,7 +39,7 @@ const schemas = [
   t={t}
   jsonLd={schemas}
 >
-  <DualHero client:load locale={locale} light={t.heroLight} dark={t.heroDark} />
+  <DualHero client:load locale={locale} light={t.heroLight} dark={t.heroDark} automations={t.automations} />
   <ComparisonGrid client:load t={t.comparison} />
   <InteractiveSuiteBento client:load t={t.suite} />
   <AutomationsSection client:load t={t.automations} />

@@ -28,7 +28,7 @@ export const ClosingBanner: React.FC<ClosingBannerProps> = ({ t }) => (
             className="rounded-[22px] shadow-2xl mb-6 ld-floaty"
           />
           <div className="flex flex-wrap items-center justify-center lg:justify-end gap-3">
-            <a href="/api/download" className="ld-btn-primary h-[52px] px-6 text-[16px]">
+            <a href="/api/download" data-track-download="closing_banner" className="ld-btn-primary h-[52px] px-6 text-[16px]">
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>{t.primaryCta}</span>
             </a>
@@ -36,6 +36,7 @@ export const ClosingBanner: React.FC<ClosingBannerProps> = ({ t }) => (
               href={SITE_BRAND.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-track-outbound="github_star"
               className="ld-btn-secondary h-[52px] px-5 text-[15px]"
             >
               <Star className="w-4 h-4 text-[#f5b841]" aria-hidden="true" />

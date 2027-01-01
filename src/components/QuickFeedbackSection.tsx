@@ -17,6 +17,7 @@ const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' })
 );
 import type { SiteTranslations } from '../i18n/types';
 import { SITE_BRAND } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
 
 interface QuickFeedbackSectionProps {
   t: SiteTranslations['feedback'];
@@ -64,6 +65,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
       return;
     }
     setWarning(false);
+    trackEvent('feedback_submitted', { channel: 'github_issue', category, rating });
     const title = `[${t.categories[category]}] ${message.trim().slice(0, 64)}`;
     const params = new URLSearchParams({
       title,
@@ -79,6 +81,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
       return;
     }
     setWarning(false);
+    trackEvent('feedback_submitted', { channel: 'email', category, rating });
     const subject = `SideClick ${t.categories[category]} (${rating}/5)`;
     const body = buildFormattedBody().replaceAll('**', '');
     window.location.href = `mailto:${SITE_BRAND.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -92,6 +95,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
     setWarning(false);
     try {
       await navigator.clipboard.writeText(buildFormattedBody());
+      trackEvent('feedback_submitted', { channel: 'copy', category, rating });
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -253,24 +257,28 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
               {[
                 {
                   href: SITE_BRAND.issuesUrl,
+                  trackTarget: 'github_issues',
                   icon: <MessageSquarePlus className="w-5 h-5 text-[var(--accent)]" />,
                   title: t.links.issuesTitle,
                   desc: t.links.issuesDesc,
                 },
                 {
                   href: SITE_BRAND.pullsUrl,
+                  trackTarget: 'github_prs',
                   icon: <GitPullRequest className="w-5 h-5 text-[var(--okt)]" />,
                   title: t.links.prTitle,
                   desc: t.links.prDesc,
                 },
                 {
                   href: `mailto:${SITE_BRAND.email}`,
+                  trackTarget: 'email',
                   icon: <Mail className="w-5 h-5 text-[var(--lavt)]" />,
                   title: t.links.emailTitle,
                   desc: t.links.emailDesc,
                 },
                 {
                   href: SITE_BRAND.coffeeUrl,
+                  trackTarget: 'buymeacoffee',
                   icon: <Coffee className="w-5 h-5 text-[#d98a00]" />,
                   title: t.links.coffeeTitle,
                   desc: t.links.coffeeDesc,
@@ -281,6 +289,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
                   href={item.href}
                   target={item.href.startsWith('http') ? '_blank' : undefined}
                   rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  data-track-outbound={item.trackTarget}
                   className="ld-card rounded-[22px] p-4 flex items-center gap-3.5 hover:border-[var(--lavr)] transition-colors"
                 >
                   <div className="w-11 h-11 rounded-2xl bg-[var(--slot)] border border-[var(--line)] flex items-center justify-center shrink-0">

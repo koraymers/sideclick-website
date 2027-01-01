@@ -19,6 +19,31 @@ export interface ComparisonCardItem {
   afterDesc: string;
 }
 
+export interface AppProfileRule {
+  key: string;
+  action: string;
+  status: string;
+  feedback: string;
+}
+
+export interface AppProfileDemoItem {
+  id: 'figma' | 'chrome' | 'spotify';
+  name: string;
+  shortBadge: string;
+  accent: string;
+  jobText: string;
+  rules: [AppProfileRule, AppProfileRule, AppProfileRule];
+  draftRule: {
+    key: string;
+    action: string;
+    status: string;
+    addPrompt: string;
+    draftNotice: string;
+    testedNotice: string;
+    feedback: string;
+  };
+}
+
 export interface WorkspaceDetail {
   id:
     | 'buttons'
@@ -115,13 +140,6 @@ export interface SiteTranslations {
     chips: string[];
     primaryCta: string;
     badgeText: string;
-    cardEyebrow: string;
-    cardTitle: string;
-    cardSubtitle: string;
-    cardButtonIdle: string;
-    cardButtonActive: string;
-    cardConfirmed: string;
-    cardReset: string;
   };
   comparison: {
     h2Line1: string;
@@ -190,27 +208,14 @@ export interface SiteTranslations {
     h2Line1: string;
     h2Line2: string;
     description: string;
-    cardTitle: string;
     cardBadge: string;
     cardBadgeWithDraft: string;
     jobLabel: string;
-    jobText: string;
     timelineLabel: string;
-    rules: [
-      { key: string; action: string; status: string },
-      { key: string; action: string; status: string },
-      { key: string; action: string; status: string }
-    ];
-    draftRule: {
-      key: string;
-      action: string;
-      status: string;
-      addPrompt: string;
-      draftNotice: string;
-      testButton: string;
-      resetButton: string;
-      testedNotice: string;
-    };
+    testButton: string;
+    resetButton: string;
+    liveClickHint: string;
+    profiles: [AppProfileDemoItem, AppProfileDemoItem, AppProfileDemoItem];
     perks: [
       { title: string; desc: string },
       { title: string; desc: string },

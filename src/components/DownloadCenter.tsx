@@ -17,6 +17,7 @@ import {
   type ReleaseInfo,
   type ReleaseSummary,
 } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
 
 interface DownloadCenterProps {
   t: SiteTranslations['downloadPage'];
@@ -47,6 +48,13 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      if (key === 'sha') {
+        trackEvent('sha256_copied', { surface: 'download_page' });
+      } else if (key === 'brew-install' || key === 'brew-upgrade') {
+        trackEvent('brew_command_copied', { surface: 'download_page', command_type: key });
+      } else if (key === 'gk') {
+        trackEvent('gatekeeper_command_copied', { surface: 'download_page' });
+      }
       setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // ignore
@@ -81,7 +89,12 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <a href="/api/download" data-hero-cta className="ld-btn-primary h-[52px] px-7 text-[16px]">
+            <a
+              href="/api/download"
+              data-hero-cta
+              data-track-download="download_page"
+              className="ld-btn-primary h-[52px] px-7 text-[16px]"
+            >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>{t.dmgBtn}</span>
             </a>
@@ -90,6 +103,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
                 href={release.sha256Url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-track-outbound="sha256_file"
                 className="ld-btn-secondary h-[52px] px-5 text-[14px]"
               >
                 <span>{t.shaBtn}</span>
@@ -235,6 +249,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
             href={SITE_BRAND.allReleasesUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="github_releases"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--lavt)] hover:underline"
           >
             <span>{t.viewOnGithub}</span>
@@ -260,6 +275,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
                     href={rel.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-track-outbound="github_releases"
                     className="text-xs text-[var(--lavt)] hover:underline inline-flex items-center gap-1"
                   >
                     <span>GitHub</span>

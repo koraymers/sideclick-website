@@ -63,11 +63,6 @@ export const zhHans: SiteTranslations = {
     subtitle: '重映射任意鼠标、开启 120 Hz 平滑滚动、吸附窗口、增强 Cmd+Tab、预览 Dock 窗口并调用本地文本工具 — 完全免费且开源。',
     primaryCta: '下载最新 DMG',
     badgeText: '免费 · MIT · 零遥测',
-    cardTitle: '应用 VS Code 配置？',
-    cardButtonIdle: '启用',
-    cardButtonActive: '已启用',
-    cardConfirmed: '配置已在本地启用 · 0 字节上传云端',
-    cardReset: '重新触发',
   },
   comparison: {
     ...en.comparison,

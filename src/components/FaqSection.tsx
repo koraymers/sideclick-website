@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
+import { trackEvent } from '../lib/analytics';
 
 interface FaqSectionProps {
   t: SiteTranslations['faq'];
@@ -16,6 +17,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedId(itemId);
+      trackEvent('faq_command_copied', { faq_id: itemId });
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // ignore
@@ -45,7 +47,11 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ t, id = 'faq' }) => {
               >
                 <button
                   type="button"
-                  onClick={() => setOpenId(isOpen ? '' : item.id)}
+                  onClick={() => {
+                    const next = isOpen ? '' : item.id;
+                    setOpenId(next);
+                    if (next) trackEvent('faq_question_opened', { faq_id: item.id });
+                  }}
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${item.id}`}
                   className="w-full px-5 sm:px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[var(--slot)] transition-colors"

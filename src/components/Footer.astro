@@ -59,6 +59,7 @@ const { locale, route, t } = Astro.props;
           href={SITE_BRAND.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
+          data-track-outbound="github"
           class="text-[14px] text-[var(--t2)] hover:text-[var(--ink)] py-1"
         >
           GitHub
@@ -91,16 +92,16 @@ const { locale, route, t } = Astro.props;
       </div>
 
       <div class="flex flex-wrap items-center gap-4 text-[13px] text-[var(--t2)]">
-        <a href={SITE_BRAND.xUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+        <a href={SITE_BRAND.xUrl} target="_blank" rel="noopener noreferrer" data-track-outbound="x" class="hover:text-[var(--ink)]">
           X
         </a>
-        <a href={SITE_BRAND.linkedinUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+        <a href={SITE_BRAND.linkedinUrl} target="_blank" rel="noopener noreferrer" data-track-outbound="linkedin" class="hover:text-[var(--ink)]">
           LinkedIn
         </a>
-        <a href={`mailto:${SITE_BRAND.email}`} class="hover:text-[var(--ink)]">
+        <a href={`mailto:${SITE_BRAND.email}`} data-track-outbound="email" class="hover:text-[var(--ink)]">
           Email
         </a>
-        <a href={SITE_BRAND.coffeeUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">
+        <a href={SITE_BRAND.coffeeUrl} target="_blank" rel="noopener noreferrer" data-track-outbound="buymeacoffee" class="hover:text-[var(--ink)]">
           Buy Me a Coffee
         </a>
       </div>

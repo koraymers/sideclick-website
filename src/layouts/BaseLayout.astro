@@ -10,6 +10,7 @@ import {
 import type { SiteTranslations } from '../i18n/types';
 import { Navbar } from '../components/Navbar';
 import { StickyDownloadBar } from '../components/StickyDownloadBar';
+import { AnalyticsBootstrap } from '../components/AnalyticsBootstrap';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -39,7 +40,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#111216" />
+    <meta name="theme-color" content="#fbfbfa" />
     <meta name="author" content="Koray Mersinli" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
@@ -77,16 +78,16 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- No-FOUC Theme Initialization -->
+    <!-- No-FOUC Theme Initialization (Light theme default) -->
     <script is:inline>
       (function () {
         try {
           var saved = localStorage.getItem('sideclick-theme');
-          var theme = saved === 'dark' || saved === 'light'
-            ? saved
-            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var theme = saved === 'dark' ? 'dark' : 'light';
           document.documentElement.classList.remove('ld-th-light', 'ld-th-dark');
           document.documentElement.classList.add(theme === 'dark' ? 'ld-th-dark' : 'ld-th-light');
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', theme === 'dark' ? '#111216' : '#fbfbfa');
         } catch (e) {}
       })();
     </script>
@@ -113,6 +114,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       Skip to content
     </a>
 
+    <AnalyticsBootstrap client:load locale={locale} />
     <Navbar client:load locale={locale} route={route} t={t.nav} />
 
     <main id="main-content" class="flex-1">

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { SiteTranslations, WorkspaceDetail } from '../i18n/types';
 import { getWorkspaceScreenshotPath } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
 
 interface WorkspacesGalleryProps {
   t: SiteTranslations['featuresPage'];
@@ -60,7 +61,13 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
 
   const openLightboxFor = (ws: WorkspaceDetail) => {
     const idx = t.workspaces.findIndex((item) => item.id === ws.id);
-    if (idx >= 0) setLightboxIdx(idx);
+    if (idx >= 0) {
+      setLightboxIdx(idx);
+      trackEvent('screenshot_lightbox_opened', {
+        workspace_id: ws.id,
+        workspace_number: ws.number,
+      });
+    }
   };
 
   const filters: Array<{ key: FilterKey; label: string }> = [
@@ -83,7 +90,10 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
               <button
                 key={f.key}
                 type="button"
-                onClick={() => setFilter(f.key)}
+                onClick={() => {
+                  setFilter(f.key);
+                  trackEvent('features_filter_selected', { filter: f.key });
+                }}
                 className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                   filter === f.key
                     ? 'bg-[var(--inv)] text-[var(--invt)] border-[var(--inv)]'

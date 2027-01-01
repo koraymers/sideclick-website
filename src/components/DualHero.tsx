@@ -4,6 +4,8 @@ import { ArrowRight, Check, Copy, Download, ShieldCheck, Terminal } from 'lucide
 import type { SiteTranslations } from '../i18n/types';
 import { getLocalizedPath, type LocaleCode } from '../i18n/config';
 import { SITE_BRAND } from '../lib/constants';
+import { trackEvent } from '../lib/analytics';
+import { PerAppProfileDemo, renderAppIcon } from './PerAppProfileDemo';
 import {
   SlotCmdTabIcon,
   SlotMouseIcon,
@@ -15,6 +17,7 @@ interface DualHeroProps {
   locale: LocaleCode;
   light: SiteTranslations['heroLight'];
   dark: SiteTranslations['heroDark'];
+  automations: SiteTranslations['automations'];
 }
 
 const DOT_COLORS = ['#28c840', '#febc2e', '#8b6eff'];
@@ -30,11 +33,11 @@ const CUTOUT_STYLES = [
   { bg: '#f2f3f7', fg: '#111216', rot: 2, serif: true },
 ];
 
-export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
+export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automations }) => {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [slotIdx, setSlotIdx] = useState<number[]>([0, 0, 0, 0]);
   const [copiedBrew, setCopiedBrew] = useState(false);
-  const [darkCardActive, setDarkCardActive] = useState(false);
+  const [previewAppIdx, setPreviewAppIdx] = useState(0);
   const [releaseVersion, setReleaseVersion] = useState('v2.3.0');
 
   useEffect(() => {
@@ -56,13 +59,32 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
   }, []);
 
   const cycleSlot = (i: number) => {
-    setSlotIdx((prev) => prev.map((val, idx) => (idx === i ? (val + 1) % 3 : val)));
+    const nextStateIdx = (slotIdx[i] + 1) % 3;
+    setSlotIdx((prev) => prev.map((val, idx) => (idx === i ? nextStateIdx : val)));
+    const slot = light.slots[i];
+    if (slot) {
+      trackEvent('hero_slot_cycled', {
+        slot_id: slot.id,
+        state: slot.states[nextStateIdx],
+        locale,
+      });
+    }
   };
 
-  const copyBrew = async () => {
+  const cyclePreviewApp = () => {
+    const nextIdx = (previewAppIdx + 1) % automations.profiles.length;
+    setPreviewAppIdx(nextIdx);
+    const nextApp = automations.profiles[nextIdx];
+    if (nextApp) {
+      trackEvent('profile_app_switched', { app: nextApp.id, surface: 'hero_light_strip' });
+    }
+  };
+
+  const copyBrew = async (source: 'hero_light' | 'hero_dark') => {
     try {
       await navigator.clipboard.writeText(SITE_BRAND.brewInstallCmd);
       setCopiedBrew(true);
+      trackEvent('brew_command_copied', { surface: source, locale });
       setTimeout(() => setCopiedBrew(false), 1800);
     } catch {
       // ignore clipboard errors
@@ -78,6 +100,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
 
   const featuresUrl = getLocalizedPath(locale, 'features');
   const darkChars = [...dark.cutoutWords[0], ' ', ...dark.cutoutWords[1]];
+  const activePreviewApp = automations.profiles[previewAppIdx] ?? automations.profiles[0];
 
   return (
     <section id="top" className="relative pt-[132px] pb-16 sm:pt-[152px] sm:pb-20 px-4 sm:px-6 overflow-x-clip">
@@ -132,6 +155,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
               <a
                 href="/api/download"
                 data-hero-cta
+                data-track-download="hero_light"
                 className="ld-btn-primary h-[54px] px-7 text-[17px] w-full sm:w-auto"
               >
                 <Download className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -140,6 +164,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
               </a>
               <a
                 href={featuresUrl}
+                onClick={() => trackEvent('explore_features_click', { surface: 'hero_light', locale })}
                 className="ld-btn-secondary h-[54px] px-6 text-[16px] w-full sm:w-auto"
               >
                 <span>{light.secondaryCta}</span>
@@ -152,7 +177,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
               <span className="ld-rt">{light.badgeText}</span>
               <button
                 type="button"
-                onClick={copyBrew}
+                onClick={() => copyBrew('hero_light')}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[var(--line2)] bg-[var(--card)] text-xs font-medium text-[var(--t2)] hover:text-[var(--ink)] hover:border-[var(--accent)] transition-colors"
                 title={SITE_BRAND.brewInstallCmd}
               >
@@ -202,24 +227,34 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
                 <p className="mt-1 text-[14px] leading-relaxed text-[var(--t2)]">{light.steps[1].desc}</p>
               </div>
 
-              {/* Step 3 */}
+              {/* Step 3: Interactive 3-App Profile Cycle Chip */}
               <div className="ld-card sm:border-0 sm:bg-transparent sm:shadow-none rounded-[22px] p-5 sm:p-0">
-                <div className="flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-2xl bg-[var(--card)] border border-[var(--line2)]">
+                <button
+                  type="button"
+                  onClick={cyclePreviewApp}
+                  className="w-full flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-2xl bg-[var(--card)] border border-[var(--line2)] hover:border-[var(--accent)] transition-colors text-left"
+                  title={activePreviewApp.rules[0].action}
+                >
                   <div className="flex items-center gap-2 min-w-0">
                     <ShieldCheck className="w-4 h-4 text-[#0f6f3c] shrink-0" aria-hidden="true" />
-                    <span className="text-xs font-medium text-[var(--ink)] truncate">{light.steps[2].promptTitle}</span>
+                    <span className="text-xs font-medium text-[var(--ink)] truncate">
+                      {light.steps[2].promptTitle}
+                    </span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--lavw)] text-[var(--lavt)] text-[11px] font-semibold shrink-0">
-                    {light.steps[2].promptAction}
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--lavw)] text-[var(--lavt)] text-[11px] font-semibold shrink-0">
+                    {renderAppIcon(activePreviewApp.id, 'w-3.5 h-3.5 shrink-0')}
+                    <span>
+                      {activePreviewApp.name} · {activePreviewApp.rules[0].key}
+                    </span>
                   </span>
-                </div>
+                </button>
                 <h2 className="text-[17px] font-semibold text-[var(--ink)]">{light.steps[2].title}</h2>
                 <p className="mt-1 text-[14px] leading-relaxed text-[var(--t2)]">{light.steps[2].desc}</p>
               </div>
             </div>
           </motion.div>
         ) : (
-          /* ---------- DARK HERO (Graphyn Cutout Ransom-Note Letters + 3D Mechanical Key) ---------- */
+          /* ---------- DARK HERO (Graphyn Cutout Ransom-Note Letters + 3-App Per-App Profile Demo) ---------- */
           <motion.div
             key="hero-dark"
             initial={{ opacity: 0, y: 10 }}
@@ -282,6 +317,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
                   <a
                     href="/api/download"
                     data-hero-cta
+                    data-track-download="hero_dark"
                     className="ld-btn-primary h-[54px] px-7 text-[17px]"
                   >
                     <Download className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -292,69 +328,17 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark }) => {
                 </div>
               </div>
 
-              {/* Right Split: Interactive Approval / Profile Card + 3D Cream Mechanical Keycap */}
+              {/* Right Split: Shared Interactive 3-App Per-App Profile & Live Remapping Demo */}
               <div className="lg:col-span-5">
-                <div className="ld-card rounded-[32px] p-6 sm:p-7 relative overflow-hidden">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="mono text-[11px] tracking-wider uppercase text-[var(--lavt)]">
-                      {dark.cardEyebrow}
-                    </span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80] ld-breath" aria-hidden="true" />
-                  </div>
-
-                  <div className="flex items-center gap-3.5 mb-5">
-                    <img
-                      src="/brand/app-icon-128.webp"
-                      alt="SideClick App Icon"
-                      width={52}
-                      height={52}
-                      className="rounded-2xl shadow-lg"
-                    />
-                    <div>
-                      <h2 className="text-[20px] font-semibold tracking-tight text-[var(--ink)]">
-                        {dark.cardTitle}
-                      </h2>
-                      <p className="mono text-[12px] text-[var(--t3)] mt-0.5">
-                        {dark.cardSubtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-[var(--slot)] border border-[var(--line)] mb-5 flex items-center justify-between gap-4">
-                    <span className="text-sm text-[var(--t2)]">
-                      {darkCardActive ? dark.cardConfirmed : 'M4 → Back · M5 → F12 · M3 → Wheel'}
-                    </span>
-                    {darkCardActive && (
-                      <button
-                        type="button"
-                        onClick={() => setDarkCardActive(false)}
-                        className="mono text-[11px] underline text-[var(--lavt)] shrink-0"
-                      >
-                        {dark.cardReset}
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setDarkCardActive(true)}
-                      data-pressed={darkCardActive ? 'true' : undefined}
-                      className={`ld-key h-14 px-8 text-[17px] ${darkCardActive ? 'ld-key-ok' : ''}`}
-                      style={{ backgroundColor: darkCardActive ? '#4ade80' : '#f3ebdd' }}
-                    >
-                      {darkCardActive ? dark.cardButtonActive : dark.cardButtonIdle}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={copyBrew}
-                      className="mono text-[11px] text-[var(--t3)] hover:text-[var(--ink)] flex items-center gap-1.5 transition-colors"
-                    >
-                      <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{copiedBrew ? light.copied : 'brew cask'}</span>
-                    </button>
-                  </div>
-                </div>
+                <PerAppProfileDemo
+                  t={automations}
+                  variant="hero"
+                  brewFooter={{
+                    onCopy: () => copyBrew('hero_dark'),
+                    copied: copiedBrew,
+                    label: copiedBrew ? light.copied : 'brew cask',
+                  }}
+                />
               </div>
             </div>
           </motion.div>

@@ -8,6 +8,7 @@ import {
   type SiteRoute,
 } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
+import { trackEvent } from '../lib/analytics';
 
 interface NavbarProps {
   locale: LocaleCode;
@@ -50,16 +51,21 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
     setTheme(next);
     document.documentElement.classList.remove('ld-th-light', 'ld-th-dark');
     document.documentElement.classList.add(next === 'dark' ? 'ld-th-dark' : 'ld-th-light');
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', next === 'dark' ? '#111216' : '#fbfbfa');
     try {
       localStorage.setItem('sideclick-theme', next);
     } catch {
       // ignore storage failure
     }
     window.dispatchEvent(new CustomEvent('sideclick-theme-change', { detail: next }));
+    trackEvent('theme_toggled', { from: theme, to: next, locale });
   };
 
   const selectLanguage = (code: LocaleCode) => {
     document.cookie = `${LOCALE_COOKIE_NAME}=${encodeURIComponent(code)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    trackEvent('locale_switched', { from: locale, to: code, route, placement: 'navbar' }, { sendBeacon: true });
     setLangOpen(false);
     setMobileOpen(false);
     window.location.href = getLocalizedPath(code, route);
@@ -173,6 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
           {/* Primary Auto-Download CTA */}
           <a
             href="/api/download"
+            data-track-download="navbar"
             className="ld-btn-primary h-10 px-4 text-sm"
           >
             <Download className="w-3.5 h-3.5 hidden sm:block" aria-hidden="true" />

@@ -56,6 +56,7 @@ const schemas = [
             href={SITE_BRAND.issuesUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="github_issues"
             class="ld-btn-primary h-11 px-5 text-sm"
           >
             GitHub Issues
@@ -64,17 +65,19 @@ const schemas = [
             href={SITE_BRAND.pullsUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="github_prs"
             class="ld-btn-secondary h-11 px-5 text-sm"
           >
             Pull Requests
           </a>
-          <a href={`mailto:${SITE_BRAND.email}`} class="ld-btn-secondary h-11 px-5 text-sm">
+          <a href={`mailto:${SITE_BRAND.email}`} data-track-outbound="email" class="ld-btn-secondary h-11 px-5 text-sm">
             {SITE_BRAND.email}
           </a>
           <a
             href={SITE_BRAND.xUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="x"
             class="ld-btn-secondary h-11 px-5 text-sm"
           >
             X / @koraymers
@@ -83,6 +86,7 @@ const schemas = [
             href={SITE_BRAND.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="linkedin"
             class="ld-btn-secondary h-11 px-5 text-sm"
           >
             LinkedIn
@@ -91,6 +95,7 @@ const schemas = [
             href={SITE_BRAND.coffeeUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-outbound="buymeacoffee"
             class="ld-btn-secondary h-11 px-5 text-sm"
           >
             Buy Me a Coffee

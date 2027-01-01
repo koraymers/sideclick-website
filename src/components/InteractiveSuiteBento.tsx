@@ -12,6 +12,7 @@ import {
   Type,
 } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
+import { trackEvent } from '../lib/analytics';
 
 interface InteractiveSuiteBentoProps {
   t: SiteTranslations['suite'];
@@ -65,7 +66,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                 <button
                   key={label}
                   type="button"
-                  onClick={() => setActiveChip(idx)}
+                  onClick={() => {
+                    setActiveChip(idx);
+                    trackEvent('suite_chip_selected', { chip_index: idx, chip_label: label });
+                  }}
                   className={`ld-glass h-[54px] px-4 rounded-full flex items-center gap-3 text-left text-[14px] font-medium transition-all ${
                     selected
                       ? 'border-[rgba(200,192,255,0.5)] bg-[rgba(139,110,255,0.16)] text-white'
@@ -157,7 +161,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setActivePillar(key)}
+                  onClick={() => {
+                    setActivePillar(key);
+                    trackEvent('suite_pillar_selected', { pillar: key });
+                  }}
                   className={`rounded-[24px] p-4 min-h-[92px] text-left flex items-start gap-3.5 transition-all border ${
                     active
                       ? 'bg-[rgba(139,110,255,0.14)] border-[rgba(200,192,255,0.48)] shadow-[0_12px_30px_-14px_rgba(109,74,255,0.45)]'
@@ -247,7 +254,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                         <button
                           key={k.id}
                           type="button"
-                          onClick={() => setActiveKey(k.id)}
+                          onClick={() => {
+                            setActiveKey(k.id);
+                            trackEvent('suite_keycap_clicked', { key: k.id });
+                          }}
                           data-pressed={activeKey === k.id ? 'true' : undefined}
                           className={`ld-key h-[74px] text-[15px] ${k.colorClass} ${k.span ?? ''}`}
                         >
@@ -282,7 +292,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                       <button
                         key={lk}
                         type="button"
-                        onClick={() => setWinLayout(lk)}
+                        onClick={() => {
+                          setWinLayout(lk);
+                          trackEvent('suite_window_layout_selected', { layout: lk });
+                        }}
                         className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                           winLayout === lk
                             ? 'bg-[#8b6eff] border-[#c8c0ff] text-white'
@@ -308,7 +321,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                       {winLayout === 'halves' && (
                         <div className="grid grid-cols-2 gap-3 h-full">
                           <motion.div layout className="rounded-2xl bg-[rgba(139,110,255,0.22)] border border-[rgba(200,192,255,0.45)] p-4 flex flex-col justify-between">
-                            <span className="mono text-xs text-[#c8c0ff]">VS Code</span>
+                            <span className="mono text-xs text-[#c8c0ff]">Figma</span>
                             <AppWindow className="w-6 h-6 text-[#c8c0ff]/70" />
                           </motion.div>
                           <motion.div layout className="rounded-2xl bg-[rgba(74,222,128,0.16)] border border-[rgba(74,222,128,0.4)] p-4 flex flex-col justify-between">
@@ -379,7 +392,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                   <div className="mt-6 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => setActiveToken('color')}
+                      onClick={() => {
+                        setActiveToken('color');
+                        trackEvent('suite_text_token_clicked', { token: 'color' });
+                      }}
                       className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
                         activeToken === 'color'
                           ? 'bg-[rgba(109,74,255,0.3)] border-[#c8c0ff] text-white'
@@ -391,7 +407,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActiveToken('currency')}
+                      onClick={() => {
+                        setActiveToken('currency');
+                        trackEvent('suite_text_token_clicked', { token: 'currency' });
+                      }}
                       className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
                         activeToken === 'currency'
                           ? 'bg-[rgba(74,222,128,0.2)] border-[#4ade80] text-white'
@@ -402,7 +421,10 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActiveToken('words')}
+                      onClick={() => {
+                        setActiveToken('words');
+                        trackEvent('suite_text_token_clicked', { token: 'words' });
+                      }}
                       className={`px-3.5 py-2 rounded-xl mono text-sm border transition-all ${
                         activeToken === 'words'
                           ? 'bg-[rgba(245,184,65,0.2)] border-[#f5b841] text-white'
@@ -461,7 +483,11 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({ t 
                         <button
                           key={btn.key}
                           type="button"
-                          onClick={() => setToggles((prev) => ({ ...prev, [btn.key]: !prev[btn.key] }))}
+                          onClick={() => {
+                            const nextVal = !toggles[btn.key];
+                            setToggles((prev) => ({ ...prev, [btn.key]: nextVal }));
+                            trackEvent('suite_system_toggled', { toggle: btn.key, enabled: nextVal });
+                          }}
                           className={`rounded-2xl py-2.5 px-2 text-xs font-medium flex flex-col items-center gap-1 border transition-colors ${
                             toggles[btn.key]
                               ? 'bg-[rgba(139,110,255,0.22)] border-[#c8c0ff] text-white'

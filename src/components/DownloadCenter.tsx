@@ -105,7 +105,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
               <a
                 href={release.sha256Url}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 data-track-outbound="sha256_file"
                 className="btn-panel h-11 rounded-[12px] px-4 text-[0.875rem]"
               >
@@ -249,7 +249,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
           <a
             href={SITE_BRAND.allReleasesUrl}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer nofollow"
             data-track-outbound="github_releases"
             className="clove-link inline-flex items-center gap-1.5 text-sm"
           >
@@ -275,7 +275,7 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
                   <a
                     href={rel.htmlUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer nofollow"
                     data-track-outbound="github_releases"
                     className="clove-link text-xs inline-flex items-center gap-1"
                   >

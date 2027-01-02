@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check, Pause, Play, Terminal } from 'lucide-react';
+import { Check, Pause, Play, Terminal } from 'lucide-react';
 import type { LocaleCode } from '../i18n/config';
 import { getLocalizedPath } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
@@ -35,13 +35,63 @@ const SLOT_DOT_COLORS: Record<SiteTranslations['heroLight']['slots'][number]['id
   cmdtab: '#fbbf24',
 };
 
+const CHANGELOG_NEW_IN: Record<LocaleCode, string> = {
+  en: 'New in',
+  tr: 'Yeni sürüm',
+  es: 'Novedades en',
+  'zh-hans': '新版本',
+  de: 'Neu in',
+  fr: 'Nouveau dans',
+  it: 'Novità in',
+  ru: 'Новое в',
+};
+
+const CHANGELOG_DEFAULT_TOPIC: Record<LocaleCode, string> = {
+  en: 'Window Manager, Cmd+Tab & Dock Preview',
+  tr: 'Pencere Yöneticisi, Cmd+Tab & Dock Önizleme',
+  es: 'Gestor de ventanas, Cmd+Tab y Dock Preview',
+  'zh-hans': '窗口管理、Cmd+Tab 与程序坞预览',
+  de: 'Fenstermanager, Cmd+Tab & Dock-Vorschau',
+  fr: 'Gestionnaire de fenêtres, Cmd+Tab & Dock',
+  it: 'Window Manager, Cmd+Tab e Anteprima Dock',
+  ru: 'Менеджер окон, Cmd+Tab и превью Dock',
+};
+
+function extractReleaseTopic(name: string, tagName: string, fallback: string): string {
+  const cleaned = name
+    .replace(new RegExp(`^SideClick\\s*`, 'i'), '')
+    .replace(new RegExp(`^${tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[—–:-]?\\s*`, 'i'), '')
+    .trim();
+  return cleaned.length >= 4 ? cleaned : fallback;
+}
+
 export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automations }) => {
   const [activeSlotIdx, setActiveSlotIdx] = useState(0);
   const [activeStateIdx, setActiveStateIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [copiedBrew, setCopiedBrew] = useState(false);
+  const fallbackTopic = CHANGELOG_DEFAULT_TOPIC[locale] ?? CHANGELOG_DEFAULT_TOPIC.en;
+  const [latestTag, setLatestTag] = useState(FALLBACK_RELEASE.tagName);
+  const [latestTopic, setLatestTopic] = useState(fallbackTopic);
 
   const activeSlot = light.slots[activeSlotIdx] ?? light.slots[0];
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/release')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { tagName?: string; name?: string } | null) => {
+        if (!active || !data?.tagName) return;
+        setLatestTag(data.tagName);
+        if (data.name) {
+          setLatestTopic(extractReleaseTopic(data.name, data.tagName, fallbackTopic));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [fallbackTopic]);
 
   useEffect(() => {
     if (paused) return;
@@ -99,25 +149,27 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
       {/* Exact Clove 2-Column Split Hero Header */}
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] items-end">
-          {/* Left: Subtle version link + massive tight display H1 */}
+          {/* Left: Exact Clove borderless top live-GitHub Changelog link + massive tight display H1 */}
           <div data-rise style={{ ['--n' as string]: 0 }}>
             <a
-              href={getLocalizedPath(locale, 'download')}
-              data-track-nav="download"
-              data-track-surface="hero_badge"
-              className="inline-flex items-center gap-2 text-[0.875rem] leading-5 group mb-4"
+              href={getLocalizedPath(locale, 'changelog')}
+              data-track-nav="changelog"
+              data-track-surface="hero_changelog"
+              className="group inline-flex items-center gap-2 text-sm/6 text-ink-secondary transition-colors duration-150 ease-out hover:text-ink"
             >
-              <span className="font-semibold text-ink">{FALLBACK_RELEASE.tagName}</span>
-              <span className="text-ink-secondary group-hover:text-ink transition-colors">
-                {light.badgeText}
+              <span className="font-medium text-ink">
+                {CHANGELOG_NEW_IN[locale]} {latestTag}
               </span>
-              <ArrowRight
-                className="w-3.5 h-3.5 text-ink-tertiary group-hover:translate-x-0.5 group-hover:text-ink transition-all"
+              <span className="truncate max-w-[28ch] sm:max-w-[44ch]">{latestTopic}</span>
+              <span
                 aria-hidden="true"
-              />
+                className="transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+              >
+                →
+              </span>
             </a>
 
-            <h1 className="max-w-[18ch] text-[2.45rem]/[1.02] sm:text-[3.5rem]/[1] lg:text-[4.25rem]/[0.98] display tracking-[-0.048em] text-balance text-ink">
+            <h1 className="mt-4 max-w-[18ch] text-[2.45rem]/[1.02] sm:text-[3.5rem]/[1] lg:text-[4.25rem]/[0.98] display tracking-[-0.048em] text-balance text-ink">
               <span className="block">{dark.h2Line1}</span>
               <span className="block">{dark.h2Line2}</span>
             </h1>
@@ -143,7 +195,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
               <a
                 href={SITE_BRAND.repoUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 data-track-outbound="github_hero"
                 className="btn-panel h-11 rounded-[12px] px-5 pl-4 text-[0.9375rem]"
               >

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ChangelogTimeline } from '../../components/ChangelogTimeline';
+import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as LocaleCode;
+const t = getTranslations(locale);
+const siteUrl = Astro.site?.toString() || 'https://sideclick.pages.dev';
+
+const PAGE_COPY: Record<LocaleCode, { heading: string; title: string; description: string }> = {
+  en: {
+    heading: 'Changelog',
+    title: 'Changelog & Releases — SideClick for macOS',
+    description:
+      'Every SideClick release for Apple Silicon macOS pulled live from GitHub: Window Manager, Cmd+Tab, Dock Preview, App Wheel, Text Bar & fixes.',
+  },
+  tr: {
+    heading: 'Sürüm Notları',
+    title: 'Sürüm Notları ve Güncellemeler — SideClick',
+    description:
+      'GitHub deposundan canlı çekilen SideClick macOS sürüm notları: Pencere Yöneticisi, Cmd+Tab, Dock Önizleme, Uygulama Çarkı ve güncellemeler.',
+  },
+  es: {
+    heading: 'Cambios',
+    title: 'Historial de Versiones — SideClick para macOS',
+    description:
+      'Todas las versiones de SideClick para macOS Apple Silicon obtenidas en vivo desde GitHub, con notas de lanzamiento y descargas directas.',
+  },
+  'zh-hans': {
+    heading: '更新日志',
+    title: '更新日志与版本发布 — SideClick for macOS',
+    description:
+      '实时同步自 GitHub 的 SideClick macOS 版本更新日志：窗口管理、Cmd+Tab、程序坞预览、应用转盘与修复记录。',
+  },
+  de: {
+    heading: 'Änderungen',
+    title: 'Changelog & Releases — SideClick für macOS',
+    description:
+      'Alle SideClick-Releases für Apple Silicon macOS live von GitHub: Fenstermanager, Cmd+Tab, Dock-Vorschau, App Wheel & Fixes.',
+  },
+  fr: {
+    heading: 'Nouveautés',
+    title: 'Changelog & Versions — SideClick pour macOS',
+    description:
+      'Toutes les versions de SideClick pour macOS Apple Silicon synchronisées en direct depuis GitHub : gestionnaire de fenêtres, Cmd+Tab et correctifs.',
+  },
+  it: {
+    heading: 'Novità',
+    title: 'Changelog e Versioni — SideClick per macOS',
+    description:
+      'Tutte le release di SideClick per macOS Apple Silicon aggiornate in diretta da GitHub: Window Manager, Cmd+Tab, Anteprima Dock e fix.',
+  },
+  ru: {
+    heading: 'Обновления',
+    title: 'История версий — SideClick для macOS',
+    description:
+      'Все релизы SideClick для macOS Apple Silicon в реальном времени с GitHub: менеджер окон, Cmd+Tab, превью Dock и исправления.',
+  },
+};
+
+const page = PAGE_COPY[locale] ?? PAGE_COPY.en;
+const schemas = [buildBreadcrumbSchema(siteUrl, locale, 'changelog', page.heading)];
+---
+
+<BaseLayout
+  locale={locale}
+  route="changelog"
+  title={page.title}
+  description={page.description}
+  t={t}
+  jsonLd={schemas}
+>
+  <section class="mx-auto max-w-6xl px-5 pt-28 pb-16 sm:px-8 sm:pt-36 sm:pb-20">
+    <div data-rise>
+      <h1 class="text-5xl display tracking-[-0.045em] text-ink sm:text-6xl">
+        {page.heading}
+      </h1>
+    </div>
+    <ChangelogTimeline client:load locale={locale} />
+  </section>
+</BaseLayout>

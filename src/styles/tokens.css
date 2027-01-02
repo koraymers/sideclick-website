@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *, .scheme-dark, .scheme-dark *));
 @import './fonts.css';
 
 /* =========================================================================
@@ -632,6 +633,21 @@ html.dark .wall-card-surface {
     opacity: 0.56;
     filter: blur(1px);
   }
+  .stack:has(.lift:hover) > li:not(:has(.lift:hover)) {
+    opacity: 0.54;
+    filter: blur(1px);
+  }
+  .stack > li {
+    transition: opacity 240ms ease, filter 240ms ease;
+  }
+  .stack > li:has(.lift:hover) .card-side {
+    opacity: 0.5;
+    filter: blur(1.5px);
+  }
+}
+
+.card-side {
+  transition: opacity 240ms ease, filter 240ms ease;
 }
 
 .mark {
@@ -640,7 +656,60 @@ html.dark .wall-card-surface {
 }
 
 .lift:hover .mark {
-  transform: rotate(90deg) scale(1.16);
+  transform: rotate(var(--mark-turn, 90deg)) scale(1.16);
+}
+
+/* Clove Changelog cyclic vivid clover marks + staggered spin */
+.marks > :nth-child(6n + 1) .mark { color: var(--vivid-blue); transition-delay: 0ms; }
+.marks > :nth-child(6n + 2) .mark { color: var(--vivid-pink); transition-delay: 35ms; }
+.marks > :nth-child(6n + 3) .mark { color: var(--vivid-green); transition-delay: 70ms; }
+.marks > :nth-child(6n + 4) .mark { color: var(--vivid-violet); transition-delay: 105ms; }
+.marks > :nth-child(6n + 5) .mark { color: var(--vivid-orange); transition-delay: 140ms; }
+.marks > :nth-child(6n + 6) .mark { color: var(--vivid-cyan); transition-delay: 175ms; }
+
+/* Clove subtle 4-layer progressive top scroll blur behind floating pill navbar */
+.header-blur {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5.75rem;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.header-blur > span {
+  position: absolute;
+  inset: 0;
+}
+
+.header-blur > span:nth-child(1) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+.header-blur > span:nth-child(2) {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+}
+
+.header-blur > span:nth-child(3) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 56%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 56%);
+}
+
+.header-blur > span:nth-child(4) {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--background) 82%, transparent) 0%,
+    transparent 100%
+  );
 }
 
 /* Entry rise animation */

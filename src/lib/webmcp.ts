@@ -243,7 +243,7 @@ function buildTools(currentLocale: LocaleCode): SideClickWebMcpTool[] {
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', isDark ? '#121216' : '#f7f7f9');
         try {
-          localStorage.setItem('sideclick-theme', mode);
+          localStorage.setItem('sideclick-theme-v2', mode);
         } catch {
           // ignore
         }

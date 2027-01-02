@@ -26,10 +26,11 @@ export const GET: APIRoute = ({ site }) => {
 
 ## Primary Pages (English)
 - [Home](${siteUrl}/en/): Overview, interactive demos, latest download receipt, top 10 FAQ, quick feedback.
-- [11 Workspaces & Comparison](${siteUrl}/en/features): Real v2.3.0 screenshots and 10-app replacement table.
-- [Download & Changelog](${siteUrl}/en/download): Latest DMG, SHA-256, Homebrew Cask, Gatekeeper fix, requirements.
-- [Privacy & Security](${siteUrl}/en/privacy): Full permission breakdown and threat model links.
-- [Support & Community](${siteUrl}/en/support): 1-Week Review Pledge, GitHub Issues/PRs, X, Buy Me a Coffee.
+- [Changelog & Releases](${siteUrl}/en/changelog/): Live release notes from GitHub and [RSS feed](${siteUrl}/changelog/rss.xml).
+- [11 Workspaces & Comparison](${siteUrl}/en/features/): Real v2.3.0 screenshots and 10-app replacement table.
+- [Download & Install](${siteUrl}/en/download/): Latest DMG, SHA-256, Homebrew Cask, Gatekeeper fix, requirements.
+- [Privacy & Security](${siteUrl}/en/privacy/): Full permission breakdown and threat model links.
+- [Support & Community](${siteUrl}/en/support/): 1-Week Review Pledge, GitHub Issues/PRs, X, LinkedIn, Buy Me a Coffee.
 
 ## Category & Keywords
 - **Categories:** Utility Tool, Mac Tool, Free Mac App, All-in-One macOS Productivity App, Open-Source Mac Utility, Apple Silicon Utility, Privacy-First Mac App.

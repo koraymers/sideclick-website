@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { DualHero } from '../../components/DualHero';
 import { InteractiveSuiteBento } from '../../components/InteractiveSuiteBento';
 import { ComparisonGrid } from '../../components/ComparisonGrid';
+import { TwoUpShowcase } from '../../components/TwoUpShowcase';
 import { WorkspacesShowcaseCarousel } from '../../components/WorkspacesShowcaseCarousel';
 import { AutomationsSection } from '../../components/AutomationsSection';
 import { ReleaseReceiptSection } from '../../components/ReleaseReceiptSection';
@@ -10,7 +11,6 @@ import { FaqSection } from '../../components/FaqSection';
 import { QuickFeedbackSection } from '../../components/QuickFeedbackSection';
 import { LOCALE_CODES, getTranslations, type LocaleCode } from '../../i18n';
 import {
-  buildFaqSchema,
   buildSoftwareApplicationSchema,
   buildWebSiteSchema,
 } from '../../lib/seo';
@@ -27,7 +27,6 @@ const siteUrl = Astro.site?.toString() || 'https://sideclick.pages.dev';
 const schemas = [
   buildSoftwareApplicationSchema(siteUrl, locale, t),
   buildWebSiteSchema(siteUrl, locale, t),
-  buildFaqSchema(t),
 ];
 ---
 
@@ -47,6 +46,7 @@ const schemas = [
     steps={t.heroLight.steps}
   />
   <ComparisonGrid client:load t={t.comparison} />
+  <TwoUpShowcase workspaces={t.featuresPage.workspaces} />
   <WorkspacesShowcaseCarousel
     client:load
     t={t.featuresPage}

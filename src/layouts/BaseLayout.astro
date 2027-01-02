@@ -20,9 +20,10 @@ interface Props {
   description: string;
   t: SiteTranslations;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
 }
 
-const { locale, route, title, description, t, jsonLd } = Astro.props;
+const { locale, route, title, description, t, jsonLd, noindex = false } = Astro.props;
 const siteUrl = (Astro.site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
 const meta = getLocaleMeta(locale);
 const canonical = `${siteUrl}${getLocalizedPath(locale, route)}`;
@@ -46,7 +47,10 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="apple-mobile-web-app-title" content="SideClick" />
     <meta name="theme-color" content="#f7f7f9" />
     <meta name="author" content="Koray Mersinli" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+    />
 
     <!-- Search for Agents Discovery Metadata -->
     <meta name="agent:endpoint" content={`${siteUrl}/.well-known/search?q={query}`} />
@@ -54,11 +58,18 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="agent:instructions" content="Search SideClick documentation, all 11 macOS workspaces, download/Homebrew commands, privacy permissions, and FAQ by passing a URL-encoded query parameter q." />
     <meta name="agent:documentation" content={`${siteUrl}/llms-full.txt`} />
 
-    <!-- Canonical & 8-Language hreflang + x-default -->
-    <link rel="canonical" href={canonical} />
-    {alternates.map((alt) => (
-      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-    ))}
+    {!noindex && (
+      <>
+        <!-- Canonical & 8-Language hreflang + x-default (all 200 OK canonical URLs) -->
+        <link rel="canonical" href={canonical} />
+        {alternates.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+        ))}
+      </>
+    )}
+
+    <!-- Changelog RSS Feed -->
+    <link rel="alternate" type="application/rss+xml" href="/changelog/rss.xml" title="SideClick Releases RSS" />
 
     <!-- AI / LLM & Agent Discovery (RFC 8288 / RFC 9727 / ARD / A2A / Agent Skills) -->
     <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
@@ -84,7 +95,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SideClick — All-in-One Native macOS Productivity Suite" />
+    <meta property="og:image:alt" content="SideClick — Native macOS Utility Tool" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -93,11 +104,11 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- No-FOUC Theme Initialization (Light default; supports light / dark / system) -->
+    <!-- No-FOUC Theme Initialization (Always opens in Light mode by default; supports light / dark / system) -->
     <script is:inline>
       (function () {
         try {
-          var saved = localStorage.getItem('sideclick-theme');
+          var saved = localStorage.getItem('sideclick-theme-v2');
           var mode = saved === 'dark' || saved === 'system' || saved === 'light' ? saved : 'light';
           var isDark =
             mode === 'dark' ||

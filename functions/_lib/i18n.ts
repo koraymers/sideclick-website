@@ -83,10 +83,13 @@ export function detectLocaleFromRequest(request: Request): string {
   return DEFAULT_LOCALE;
 }
 
-export function buildRedirectResponse(request: Request, route: '' | 'features' | 'download' | 'privacy' | 'support'): Response {
+export function buildRedirectResponse(
+  request: Request,
+  route: '' | 'features' | 'download' | 'changelog' | 'privacy' | 'support'
+): Response {
   const locale = detectLocaleFromRequest(request);
   const url = new URL(request.url);
-  const path = route ? `/${locale}/${route}` : `/${locale}/`;
+  const path = route ? `/${locale}/${route}/` : `/${locale}/`;
   const target = new URL(`${path}${url.search}`, url.origin);
   return new Response(null, {
     status: 302,

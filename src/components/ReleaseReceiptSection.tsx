@@ -198,7 +198,7 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({
             <a
               href={SITE_BRAND.coffeeUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
               data-track-outbound="buymeacoffee"
               className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-ink transition-colors"
             >

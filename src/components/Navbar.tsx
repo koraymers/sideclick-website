@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', next === 'dark' ? '#121216' : '#f7f7f9');
       try {
-        localStorage.setItem('sideclick-theme', next);
+        localStorage.setItem('sideclick-theme-v2', next);
       } catch {
         // ignore
       }
@@ -76,9 +76,19 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
   };
 
   const homePath = getLocalizedPath(locale, '');
+  const changelogLabel: Record<LocaleCode, string> = {
+    en: 'Changelog',
+    tr: 'Sürümler',
+    es: 'Cambios',
+    'zh-hans': '更新日志',
+    de: 'Änderungen',
+    fr: 'Nouveautés',
+    it: 'Novità',
+    ru: 'Обновления',
+  };
 
   const navItems: Array<{ id: string; href: string; label: string; active: boolean }> = [
-    { id: 'how_it_works', href: route === '' ? '#suite' : `${homePath}#suite`, label: t.howItWorks, active: false },
+    { id: 'changelog', href: getLocalizedPath(locale, 'changelog'), label: changelogLabel[locale], active: route === 'changelog' },
     { id: 'features', href: getLocalizedPath(locale, 'features'), label: t.features, active: route === 'features' },
     { id: 'download', href: getLocalizedPath(locale, 'download'), label: t.download, active: route === 'download' },
     { id: 'privacy', href: getLocalizedPath(locale, 'privacy'), label: t.privacy, active: route === 'privacy' },
@@ -92,17 +102,25 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
   };
 
   return (
-    <header className="sc-nav-wrap">
-      {/* SideClick Floating Frosted-Glass Pill Menubar */}
-      <nav className="sc-nav-pill" aria-label="Primary navigation">
-        {/* App Icon Only (no "SideClick" text next to icon) */}
-        <a
-          href={homePath}
-          aria-label="SideClick"
-          data-track-nav="home"
-          data-track-surface="navbar_logo"
-          className="flex items-center mr-auto shrink-0 rounded-full transition-transform hover:scale-[1.04] active:scale-[0.96]"
-        >
+    <>
+      {/* Clove 4-layer progressive top scroll blur behind floating pill */}
+      <div className="header-blur" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+      <header className="sc-nav-wrap">
+        {/* SideClick Floating Frosted-Glass Pill Menubar */}
+        <nav className="sc-nav-pill" aria-label="Primary navigation">
+          {/* App Icon Only (no "SideClick" text next to icon) */}
+          <a
+            href={homePath}
+            aria-label="SideClick"
+            data-track-nav="home"
+            data-track-surface="navbar_logo"
+            className="flex items-center mr-auto shrink-0 rounded-full transition-transform hover:scale-[1.04] active:scale-[0.96]"
+          >
           <img
             src="/brand/app-icon-128.webp"
             alt="SideClick"
@@ -194,6 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
           </div>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 };

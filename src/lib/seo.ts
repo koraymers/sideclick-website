@@ -109,21 +109,6 @@ export function buildWebSiteSchema(siteUrl: string, locale: LocaleCode, t: SiteT
   };
 }
 
-export function buildFaqSchema(t: SiteTranslations) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: t.faq.items.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.command ? `${item.answer} Command: ${item.command}` : item.answer,
-      },
-    })),
-  };
-}
-
 export function buildHowToSchema(siteUrl: string, locale: LocaleCode, t: SiteTranslations) {
   const cleanSite = siteUrl.replace(/\/+$/, '');
   return {

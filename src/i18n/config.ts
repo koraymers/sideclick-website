@@ -45,7 +45,7 @@ export const SUPPORTED_LOCALES = [
   },
   {
     code: 'zh-hans',
-    bcp47: 'zh-Hans',
+    bcp47: 'zh-CN',
     nativeName: '简体中文',
     englishName: 'Simplified Chinese',
     ogLocale: 'zh_CN',
@@ -101,9 +101,16 @@ export const LOCALE_MAP = Object.fromEntries(
   SUPPORTED_LOCALES.map((l) => [l.code, l])
 ) as unknown as Record<LocaleCode, LocaleDefinition>;
 
-export type SiteRoute = '' | 'features' | 'download' | 'privacy' | 'support';
+export type SiteRoute = '' | 'features' | 'download' | 'changelog' | 'privacy' | 'support';
 
-export const SITE_ROUTES: readonly SiteRoute[] = ['', 'features', 'download', 'privacy', 'support'];
+export const SITE_ROUTES: readonly SiteRoute[] = [
+  '',
+  'features',
+  'download',
+  'changelog',
+  'privacy',
+  'support',
+];
 
 export function isValidLocale(value: string | undefined | null): value is LocaleCode {
   if (!value) return false;
@@ -115,7 +122,7 @@ export function getLocaleMeta(locale: LocaleCode): LocaleDefinition {
 }
 
 export function getLocalizedPath(locale: LocaleCode, route: SiteRoute = ''): string {
-  return route ? `/${locale}/${route}` : `/${locale}/`;
+  return route ? `/${locale}/${route}/` : `/${locale}/`;
 }
 
 export function getAlternateLinks(route: SiteRoute, siteUrl: string) {

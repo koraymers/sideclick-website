@@ -6,7 +6,7 @@ export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || 'https://sideclick.pages.dev',
   output: 'static',
   integrations: [react()],
-  trailingSlash: 'ignore',
+  trailingSlash: 'always',
   vite: {
     plugins: [tailwindcss()],
   },

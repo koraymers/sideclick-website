@@ -35,7 +35,7 @@ export const ClosingBanner: React.FC<ClosingBannerProps> = ({ t }) => (
             <a
               href={SITE_BRAND.repoUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
               data-track-outbound="github_star"
               className="ld-btn-secondary h-[52px] px-5 text-[15px]"
             >

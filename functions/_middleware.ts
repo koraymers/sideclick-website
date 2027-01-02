@@ -5,7 +5,9 @@ import { handleWellKnownRoute } from './_lib/well-known';
 export const AGENT_DISCOVERY_LINK_HEADER = [
   '</.well-known/api-catalog>; rel="api-catalog"',
   '</.well-known/ai-catalog.json>; rel="ai-catalog"',
+  '</.well-known/agent-card.json>; rel="describedby"; type="application/json"',
   '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
+  '</.well-known/search?q={query}>; rel="search"; type="text/markdown"',
   '</api/openapi.json>; rel="service-desc"; type="application/openapi+json"',
   '</llms.txt>; rel="service-doc"; type="text/markdown"',
 ].join(', ');
@@ -95,13 +97,7 @@ export const onRequest: PagesHandler = async (context) => {
     // Markdown for Agents content negotiation (Accept: text/markdown)
     if (wantsMarkdown(request)) {
       const locale = extractLocaleFromPath(url.pathname, request);
-      const mdAssetPath =
-        url.pathname.includes('/features') ||
-        url.pathname.includes('/privacy') ||
-        url.pathname.includes('/download') ||
-        url.pathname.includes('/support')
-          ? `/${locale}/llms.md`
-          : `/${locale}/llms.md`;
+      const mdAssetPath = `/${locale}/llms.md`;
 
       let markdownBody = '';
       if (env?.ASSETS) {
@@ -118,12 +114,29 @@ export const onRequest: PagesHandler = async (context) => {
         }
       }
 
+      const publicOrigin =
+        url.origin.includes('127.0.0.1') || url.origin.includes('localhost')
+          ? 'https://sideclick.pages.dev'
+          : url.origin;
+
       if (!markdownBody) {
-        markdownBody = `# SideClick — All-in-One Native macOS Productivity Suite\n\n> 100% free, MIT open-source native Swift 6 macOS app for Apple Silicon (macOS 13.0+ Ventura). Zero telemetry, zero subscriptions, zero background AI.\n\n- **Download DMG:** ${url.origin}/api/download\n- **Homebrew:** \`brew install --cask --no-quarantine koraymers/tap/sideclick\`\n- **Full Docs:** ${url.origin}/llms-full.txt\n- **API Catalog:** ${url.origin}/.well-known/api-catalog\n- **AI Catalog (ARD):** ${url.origin}/.well-known/ai-catalog.json\n- **MCP Server Card:** ${url.origin}/api/mcp/server-card\n`;
+        markdownBody = `# SideClick — Free All-in-One Native macOS Utility Tool\n\n> 100% free, MIT open-source native Swift 6 macOS app for Apple Silicon (macOS 13.0+ Ventura). Zero telemetry, zero subscriptions, zero background AI.\n\n- **Download DMG:** ${publicOrigin}/api/download\n- **Homebrew:** \`brew install --cask --no-quarantine koraymers/tap/sideclick\`\n- **Full Docs:** ${publicOrigin}/llms-full.txt\n`;
       }
 
-      const estimatedTokens = Math.max(1, Math.ceil(markdownBody.length / 4));
-      return new Response(method === 'HEAD' ? null : markdownBody, {
+      const agentFrontMatter = [
+        '---',
+        'agent:',
+        `  endpoint: "${publicOrigin}/.well-known/search?q={query}"`,
+        '  method: "GET"',
+        '  instructions: "Search SideClick documentation, all 11 macOS workspaces, download/Homebrew commands, privacy permissions, and FAQ by passing a URL-encoded query in the q parameter."',
+        `  documentation: "${publicOrigin}/llms-full.txt"`,
+        '---',
+        '',
+      ].join('\n');
+
+      const fullMarkdown = `${agentFrontMatter}${markdownBody}`;
+      const estimatedTokens = Math.max(1, Math.ceil(fullMarkdown.length / 4));
+      return new Response(method === 'HEAD' ? null : fullMarkdown, {
         status: 200,
         headers: {
           'Content-Type': 'text/markdown; charset=utf-8',

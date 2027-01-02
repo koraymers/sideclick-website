@@ -31,6 +31,18 @@ export const GET: APIRoute = ({ site }) => {
 - [Privacy & Security](${siteUrl}/en/privacy): Full permission breakdown and threat model links.
 - [Support & Community](${siteUrl}/en/support): 1-Week Review Pledge, GitHub Issues/PRs, X, Buy Me a Coffee.
 
+## Category & Keywords
+- **Categories:** Utility Tool, Mac Tool, Free Mac App, All-in-One macOS Productivity App, Open-Source Mac Utility, Apple Silicon Utility, Privacy-First Mac App.
+- **Replaces:** BetterMouse, SteerMouse, Logi Options+, Mos, LinearMouse, Launchy, Rectangle Pro, Magnet, AltTab, DockDoor, BetterTouchTool, PopClip, Stats, Amphetamine.
+
+## Agent & Machine Discovery Endpoints
+- **Search for Agents:** ${siteUrl}/.well-known/search?q={query}
+- **A2A Agent Card:** ${siteUrl}/.well-known/agent-card.json
+- **MCP Server Card (SEP-2127):** ${siteUrl}/api/mcp/server-card (Streamable-HTTP: ${siteUrl}/api/mcp)
+- **ARD / AI Catalog:** ${siteUrl}/.well-known/ai-catalog.json
+- **API Catalog (RFC 9727):** ${siteUrl}/.well-known/api-catalog (OpenAPI 3.1: ${siteUrl}/api/openapi.json)
+- **Agent Skills Index:** ${siteUrl}/.well-known/agent-skills/index.json
+
 ## Complete AI Dossiers
 - [Full Documentation (English)](${siteUrl}/llms-full.txt)
 ${SUPPORTED_LOCALES.map((loc) => `- [${loc.englishName} (${loc.nativeName})](${siteUrl}/${loc.code}/llms.md)`).join('\n')}

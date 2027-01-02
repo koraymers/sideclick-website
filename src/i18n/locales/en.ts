@@ -3,9 +3,9 @@ import type { SiteTranslations } from '../types';
 export const en: SiteTranslations = {
   meta: {
     home: {
-      title: 'SideClick — All-in-One Native macOS Productivity Suite',
+      title: 'SideClick — Free All-in-One Mac Utility Tool & macOS Productivity App',
       description:
-        'Replace ten separate Mac utilities with one fast, 100% local Swift 6 app: Mouse Remapper, 120 Hz Smooth Scroll, App Wheel, Window Manager, Cmd+Tab, Dock Preview, Text Bar & System Tools. Free & MIT.',
+        'Free, open-source all-in-one Mac tool for Apple Silicon. Replace ten paid utilities with one local Swift 6 app: Mouse Remapper, 120 Hz Smooth Scroll, App Wheel, Window Manager, Cmd+Tab, Dock Preview, Text Bar & System Tools.',
     },
     features: {
       title: '11 Workspaces & Comparison — SideClick for macOS',

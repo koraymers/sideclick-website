@@ -11,6 +11,7 @@ import type { SiteTranslations } from '../i18n/types';
 import { Navbar } from '../components/Navbar';
 import { AnalyticsBootstrap } from '../components/AnalyticsBootstrap';
 import Footer from '../components/Footer.astro';
+import { getSeoKeywords } from '../lib/seo';
 
 interface Props {
   locale: LocaleCode;
@@ -27,6 +28,7 @@ const meta = getLocaleMeta(locale);
 const canonical = `${siteUrl}${getLocalizedPath(locale, route)}`;
 const alternates = getAlternateLinks(route, siteUrl);
 const ogImage = `${siteUrl}/og-image.png`;
+const seoKeywords = getSeoKeywords(locale);
 const cfAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -39,9 +41,18 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={seoKeywords} />
+    <meta name="application-name" content="SideClick" />
+    <meta name="apple-mobile-web-app-title" content="SideClick" />
     <meta name="theme-color" content="#f7f7f9" />
     <meta name="author" content="Koray Mersinli" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+    <!-- Search for Agents Discovery Metadata -->
+    <meta name="agent:endpoint" content={`${siteUrl}/.well-known/search?q={query}`} />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:instructions" content="Search SideClick documentation, all 11 macOS workspaces, download/Homebrew commands, privacy permissions, and FAQ by passing a URL-encoded query parameter q." />
+    <meta name="agent:documentation" content={`${siteUrl}/llms-full.txt`} />
 
     <!-- Canonical & 8-Language hreflang + x-default -->
     <link rel="canonical" href={canonical} />
@@ -49,11 +60,12 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
 
-    <!-- AI / LLM & Agent Discovery (RFC 8288 / RFC 9727 / ARD / Agent Skills) -->
+    <!-- AI / LLM & Agent Discovery (RFC 8288 / RFC 9727 / ARD / A2A / Agent Skills) -->
     <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
     <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />
     <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json" />
     <link rel="service-desc" href="/api/openapi.json" type="application/openapi+json" />
+    <link rel="search" href="/.well-known/search?q={query}" type="text/markdown" title="SideClick Search for Agents" />
     <link rel="alternate" type="text/markdown" href={`/${locale}/llms.md`} title={`SideClick (${meta.englishName}) Markdown Summary`} />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="SideClick llms.txt" />
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="SideClick Full Documentation" />

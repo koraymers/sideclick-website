@@ -3,9 +3,9 @@ import type { SiteTranslations } from '../types';
 export const tr: SiteTranslations = {
   meta: {
     home: {
-      title: 'SideClick — Mac için Hepsi Bir Arada Ücretsiz Araç Paketi',
+      title: 'SideClick — Ücretsiz Hepsi Bir Arada Mac Aracı ve Yardımcı Uygulama',
       description:
-        'On ayrı Mac uygulaması yerine tek bir hafif Swift 6 uygulaması: Fare tuş atama, 120 Hz akıcı kaydırma, App Wheel, pencere düzenleyici, Cmd+Tab, Dock önizleme, Text Bar ve sistem araçları. Ücretsiz ve MIT açık kaynak.',
+        'Apple Silicon için ücretsiz, açık kaynak ve hepsi bir arada Mac aracı: Fare tuş atama, 120 Hz akıcı kaydırma, App Wheel, pencere yöneticisi, Cmd+Tab, Dock önizleme, Text Bar ve sistem araçları tek uygulamada.',
     },
     features: {
       title: '11 Modül ve Karşılaştırma — SideClick',

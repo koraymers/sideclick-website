@@ -108,8 +108,16 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Clove Panel Quick Feedback Composer */}
-        <div className="lg:col-span-7 panel rounded-panel p-6 sm:p-8">
+        {/* Left: Clove Panel Quick Feedback Composer (Declarative WebMCP Form) */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleOpenIssue();
+          }}
+          toolname="compose_sideclick_feedback"
+          tooldescription="Compose a SideClick bug report, feature request, feedback note, or question and open a pre-filled GitHub issue on koraymers/SideClick."
+          className="lg:col-span-7 panel rounded-panel p-6 sm:p-8"
+        >
           {/* Category Pills */}
           <div className="flex flex-wrap gap-1.5 mb-6" role="radiogroup" aria-label="Feedback category">
             {categories.map((cat) => {
@@ -172,6 +180,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
             </label>
             <textarea
               id="sc-feedback-msg"
+              name="message"
               rows={4}
               value={message}
               onChange={(e) => {
@@ -179,6 +188,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
                 if (warning) setWarning(false);
               }}
               placeholder={t.messagePlaceholder}
+              toolparamdescription="The bug report, feature idea, question, or feedback message to include in the GitHub issue."
               className="w-full rounded-[14px] bg-surface-muted border border-hairline px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-tertiary focus:border-[var(--accent)] focus:outline-none resize-y"
             />
             {warning && (
@@ -193,10 +203,12 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
             </label>
             <input
               id="sc-feedback-contact"
+              name="github_handle"
               type="text"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder={t.contactPlaceholder}
+              toolparamdescription="Optional GitHub username (e.g. @handle) for follow-up on the issue."
               className="w-full h-11 rounded-[14px] bg-surface-muted border border-hairline px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-tertiary focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
@@ -204,8 +216,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
           {/* Actions */}
           <div className="flex flex-wrap gap-2.5">
             <button
-              type="button"
-              onClick={handleOpenIssue}
+              type="submit"
               className="btn-solid h-11 rounded-[12px] px-5 text-[0.9375rem] flex-1 sm:flex-none"
             >
               <GithubIcon className="w-4 h-4" />
@@ -225,7 +236,7 @@ export const QuickFeedbackSection: React.FC<QuickFeedbackSectionProps> = ({
               <span>{copied ? t.copiedBtn : t.copyBtn}</span>
             </button>
           </div>
-        </div>
+        </form>
 
         {/* Right: 1-Week Pledge + Community Links (Clove .stack / .lift) */}
         <div className="lg:col-span-5 space-y-4">

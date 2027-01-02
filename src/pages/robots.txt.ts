@@ -5,6 +5,7 @@ export const prerender = true;
 export const GET: APIRoute = ({ site }) => {
   const siteUrl = (site?.toString() || 'https://sideclick.pages.dev').replace(/\/+$/, '');
   const body = `User-agent: *
+Content-Signal: ai-train=no, search=yes, ai-input=yes
 Allow: /
 
 User-agent: Googlebot

@@ -49,7 +49,11 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
 
-    <!-- AI / LLM Markdown Discovery -->
+    <!-- AI / LLM & Agent Discovery (RFC 8288 / RFC 9727 / ARD / Agent Skills) -->
+    <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />
+    <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json" />
+    <link rel="service-desc" href="/api/openapi.json" type="application/openapi+json" />
     <link rel="alternate" type="text/markdown" href={`/${locale}/llms.md`} title={`SideClick (${meta.englishName}) Markdown Summary`} />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="SideClick llms.txt" />
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="SideClick Full Documentation" />

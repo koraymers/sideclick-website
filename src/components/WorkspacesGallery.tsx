@@ -121,19 +121,26 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
             ))}
           </div>
 
-          <div className="relative w-full md:w-80">
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            toolname="search_sideclick_workspaces"
+            tooldescription="Search and filter SideClick's 11 macOS workspaces by keyword (e.g. scroll, window, clipboard, text)."
+            className="relative w-full md:w-80"
+          >
             <Search
               className="w-4 h-4 text-ink-tertiary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
               type="search"
+              name="query"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
+              toolparamdescription="Keyword to filter SideClick macOS workspaces by name, tagline, highlights, or replaced app."
               className="w-full h-10 rounded-full bg-surface shadow-card pl-10 pr-4 text-sm text-ink placeholder:text-ink-tertiary focus:outline-none"
             />
-          </div>
+          </form>
         </div>
 
         {/* Workspace Cards framed on Clove macOS Wallpapers */}

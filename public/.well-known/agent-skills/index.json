@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "install-sideclick",
+      "type": "skill-md",
+      "description": "Install, verify SHA-256, clear Gatekeeper quarantine, or upgrade SideClick on Apple Silicon macOS via DMG or Homebrew Cask.",
+      "url": "/.well-known/agent-skills/install-sideclick/SKILL.md",
+      "digest": "sha256:c90aafc3db0ce712d800f5412482973af667e3070631be83dbbedab1836328ea"
+    },
+    {
+      "name": "sideclick-workspaces",
+      "type": "skill-md",
+      "description": "Reference for SideClick's 11 native macOS workspaces, least-privilege permissions, and local-first privacy architecture.",
+      "url": "/.well-known/agent-skills/sideclick-workspaces/SKILL.md",
+      "digest": "sha256:8e52a9d235ae39858621115f5b2b12cb96b11053bd3cabe685b8cc62baa80f2d"
+    }
+  ]
+}

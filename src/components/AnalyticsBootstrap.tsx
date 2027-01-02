@@ -12,6 +12,8 @@ import {
   trackInstallIntent,
 } from '../lib/analytics';
 
+import { registerWebMcpTools } from '../lib/webmcp';
+
 interface AnalyticsBootstrapProps {
   locale: LocaleCode;
 }
@@ -21,6 +23,7 @@ const SCROLL_MILESTONES = [25, 50, 75, 90, 100] as const;
 export const AnalyticsBootstrap: React.FC<AnalyticsBootstrapProps> = ({ locale }) => {
   useEffect(() => {
     initAnalytics(locale);
+    const unregisterWebMcp = registerWebMcpTools(locale);
 
     const pageStartMs = Date.now();
     const pageRoute = detectPageRoute();
@@ -238,6 +241,7 @@ export const AnalyticsBootstrap: React.FC<AnalyticsBootstrapProps> = ({ locale }
     window.addEventListener('unhandledrejection', handleRejection);
 
     return () => {
+      unregisterWebMcp();
       window.clearInterval(engagedCheckTimer);
       if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
       sectionTimers.forEach((tid) => window.clearTimeout(tid));

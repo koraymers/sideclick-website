@@ -1,6 +1,9 @@
 export interface PagesEnv {
   PUBLIC_POSTHOG_KEY?: string;
   PUBLIC_POSTHOG_HOST?: string;
+  ASSETS?: {
+    fetch: (input: Request | string) => Promise<Response>;
+  };
 }
 
 export interface PagesContext {

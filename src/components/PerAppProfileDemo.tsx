@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Plus, RotateCcw, Sparkles, Terminal } from 'lucide-react';
 import type { AppProfileDemoItem, SiteTranslations } from '../i18n/types';
-import { trackEvent } from '../lib/analytics';
+import { trackDemoEngaged, trackEvent } from '../lib/analytics';
 
 type AppId = AppProfileDemoItem['id'];
 
@@ -92,6 +92,7 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
     setActiveApp(appId);
     setTriggered(null);
     trackEvent('profile_app_switched', { app: appId, surface: variant });
+    trackDemoEngaged('per_app_profile', 'app_switched', { app: appId, surface: variant });
   };
 
   const triggerRule = (key: string, feedback: string) => {
@@ -103,17 +104,20 @@ export const PerAppProfileDemo: React.FC<PerAppProfileDemoProps> = ({
       setTriggered((curr) => (curr && curr.app === activeApp && curr.key === key ? null : curr));
     }, 2400);
     trackEvent('profile_rule_triggered', { app: activeApp, rule_key: key, surface: variant });
+    trackDemoEngaged('per_app_profile', 'rule_triggered', { app: activeApp, rule_key: key, surface: variant });
   };
 
   const addDraft = () => {
     setDrafts((prev) => ({ ...prev, [activeApp]: true }));
     trackEvent('profile_draft_added', { app: activeApp, surface: variant });
+    trackDemoEngaged('per_app_profile', 'draft_added', { app: activeApp, surface: variant });
   };
 
   const testDraft = () => {
     setTested((prev) => ({ ...prev, [activeApp]: true }));
     triggerRule(profile.draftRule.key, profile.draftRule.feedback);
     trackEvent('profile_draft_tested', { app: activeApp, surface: variant });
+    trackDemoEngaged('per_app_profile', 'draft_tested', { app: activeApp, surface: variant });
   };
 
   const resetDemo = () => {

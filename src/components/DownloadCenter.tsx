@@ -16,7 +16,7 @@ import {
   type ReleaseInfo,
   type ReleaseSummary,
 } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackInstallIntent } from '../lib/analytics';
 import { AppleGlyph } from './Navbar';
 
 interface DownloadCenterProps {
@@ -52,6 +52,9 @@ export const DownloadCenter: React.FC<DownloadCenterProps> = ({ t }) => {
         trackEvent('sha256_copied', { surface: 'download_page' });
       } else if (key === 'brew-install' || key === 'brew-upgrade') {
         trackEvent('brew_command_copied', { surface: 'download_page', command_type: key });
+        if (key === 'brew-install') {
+          trackInstallIntent('homebrew', 'download_page_brew');
+        }
       } else if (key === 'gk') {
         trackEvent('gatekeeper_command_copied', { surface: 'download_page' });
       }

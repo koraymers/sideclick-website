@@ -13,7 +13,7 @@ import type { LocaleCode } from '../i18n/config';
 import { getLocalizedPath } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
 import { FALLBACK_RELEASE, SITE_BRAND, formatBytes, type ReleaseInfo } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackInstallIntent } from '../lib/analytics';
 import { AppleGlyph } from './Navbar';
 
 interface ReleaseReceiptSectionProps {
@@ -57,6 +57,9 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({
         key === 'brew' ? 'brew_command_copied' : 'gatekeeper_command_copied',
         { surface: 'home_trust_card', locale }
       );
+      if (key === 'brew') {
+        trackInstallIntent('homebrew', 'trust_card_brew', locale);
+      }
       setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // ignore
@@ -101,7 +104,12 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({
 
       {/* Clove Dotted-Underline Link to Full Permissions Breakdown */}
       <div className="mt-5">
-        <a href={getLocalizedPath(locale, 'privacy')} className="clove-link text-[0.9375rem]">
+        <a
+          href={getLocalizedPath(locale, 'privacy')}
+          data-track-nav="privacy"
+          data-track-surface="trust_grid"
+          className="clove-link text-[0.9375rem]"
+        >
           {privacyLinkLabel}
         </a>
       </div>
@@ -173,7 +181,11 @@ export const ReleaseReceiptSection: React.FC<ReleaseReceiptSectionProps> = ({
         <div className="mt-5 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
           <button
             type="button"
-            onClick={() => setShowGatekeeper((s) => !s)}
+            onClick={() => {
+              const next = !showGatekeeper;
+              setShowGatekeeper(next);
+              trackEvent('gatekeeper_panel_toggled', { opened: next, surface: 'home_trust_card' });
+            }}
             className="text-ink-secondary hover:text-ink font-medium transition-colors"
           >
             {t.gatekeeperToggle} {showGatekeeper ? '↑' : '↓'}

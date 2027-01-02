@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
 import { getWorkspaceScreenshotPath } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+import { trackDemoEngaged, trackEvent } from '../lib/analytics';
 
 interface WorkspacesShowcaseCarouselProps {
   t: SiteTranslations['featuresPage'];
@@ -32,9 +32,11 @@ export const WorkspacesShowcaseCarousel: React.FC<WorkspacesShowcaseCarouselProp
     if (el && trackRef.current) {
       el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
+    const wsId = workspaces[clamped]?.id;
     trackEvent('workspace_carousel_selected', {
-      workspace_id: workspaces[clamped]?.id,
+      workspace_id: wsId,
     });
+    trackDemoEngaged('workspace_carousel', 'slide_selected', { workspace_id: wsId });
   };
 
   useEffect(() => {

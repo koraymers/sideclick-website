@@ -74,7 +74,7 @@ const footerRows = [
 ];
 ---
 
-<footer class="pt-10 sm:pt-16 pb-10 sm:pb-14 px-5 sm:px-8 bg-canvas">
+<footer id="footer" class="pt-10 sm:pt-16 pb-10 sm:pb-14 px-5 sm:px-8 bg-canvas">
   <div class="mx-auto max-w-6xl">
     {/* Exact Clove Floating Dark CTA / Navigation Card */}
     <div class="rounded-[28px] bg-[#0e0e0e] text-white scheme-dark shadow-window p-7 sm:p-12 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12 items-start">
@@ -83,6 +83,8 @@ const footerRows = [
         <a
           href={getLocalizedPath(locale, '')}
           aria-label="SideClick"
+          data-track-nav="home"
+          data-track-surface="footer_logo"
           class="inline-block mb-6"
         >
           <img
@@ -139,6 +141,8 @@ const footerRows = [
             rel={row.external ? 'noopener noreferrer' : undefined}
             data-track-outbound={row.track}
             data-track-download={row.download}
+            data-track-nav={!row.external && !row.download ? row.label.toLowerCase() : undefined}
+            data-track-surface={!row.external && !row.download ? 'footer_table' : undefined}
             class="flex items-center justify-between gap-4 py-3 text-[0.875rem] group transition-opacity hover:opacity-100"
           >
             <span class="text-white/45 group-hover:text-white/75 transition-colors">{row.label}</span>

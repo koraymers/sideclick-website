@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import type { SiteTranslations } from '../i18n/types';
-import { trackEvent } from '../lib/analytics';
+import { trackDemoEngaged, trackEvent } from '../lib/analytics';
 
 interface ComparisonGridProps {
   t: SiteTranslations['comparison'];
@@ -16,10 +16,11 @@ export const ComparisonGrid: React.FC<ComparisonGridProps> = ({ t }) => {
   const switchMode = (next: 'before' | 'after') => {
     setMode(next);
     trackEvent('comparison_toggled', { mode: next });
+    trackDemoEngaged('comparison_toggle', 'toggled', { mode: next });
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <section id="comparison" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       {/* Header + Clove Pill Mode Toggle */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>

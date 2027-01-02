@@ -5,7 +5,7 @@ import type { LocaleCode } from '../i18n/config';
 import { getLocalizedPath } from '../i18n/config';
 import type { SiteTranslations } from '../i18n/types';
 import { FALLBACK_RELEASE, SITE_BRAND, getWorkspaceScreenshotPath } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+import { trackDemoEngaged, trackEvent, trackInstallIntent } from '../lib/analytics';
 import { AppleGlyph } from './Navbar';
 
 interface DualHeroProps {
@@ -55,12 +55,31 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
   }, [paused, light.slots.length]);
 
   const selectSlot = (idx: number) => {
+    const slotId = light.slots[idx]?.id ?? 'mouse';
     setActiveSlotIdx(idx);
     setActiveStateIdx(0);
     trackEvent('hero_slot_cycled', {
-      slot_id: light.slots[idx]?.id ?? 'mouse',
+      slot_id: slotId,
       locale,
     });
+    trackDemoEngaged('hero_showcase', 'slot_selected', { slot_id: slotId });
+  };
+
+  const selectState = (idx: number, label: string) => {
+    setActiveStateIdx(idx);
+    trackEvent('hero_state_selected', {
+      slot_id: activeSlot.id,
+      state_index: idx,
+      state_label: label,
+      locale,
+    });
+    trackDemoEngaged('hero_showcase', 'state_selected', { slot_id: activeSlot.id, state_index: idx });
+  };
+
+  const togglePause = () => {
+    const next = !paused;
+    setPaused(next);
+    trackEvent('hero_animation_toggled', { paused: next, locale });
   };
 
   const copyBrew = async () => {
@@ -68,6 +87,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
       await navigator.clipboard.writeText(SITE_BRAND.brewInstallCmd);
       setCopiedBrew(true);
       trackEvent('brew_command_copied', { surface: 'hero', locale });
+      trackInstallIntent('homebrew', 'hero_brew', locale);
       setTimeout(() => setCopiedBrew(false), 1800);
     } catch {
       // ignore
@@ -75,7 +95,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
   };
 
   return (
-    <section className="pt-24 sm:pt-32 pb-8 sm:pb-12">
+    <section id="hero" className="pt-24 sm:pt-32 pb-8 sm:pb-12">
       {/* Exact Clove 2-Column Split Hero Header */}
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] items-end">
@@ -83,6 +103,8 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
           <div data-rise style={{ ['--n' as string]: 0 }}>
             <a
               href={getLocalizedPath(locale, 'download')}
+              data-track-nav="download"
+              data-track-surface="hero_badge"
               className="inline-flex items-center gap-2 text-[0.875rem] leading-5 group mb-4"
             >
               <span className="font-semibold text-ink">{FALLBACK_RELEASE.tagName}</span>
@@ -185,7 +207,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
             {/* Top-right Pause/Play Animation Toggle (exact Clove control) */}
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
+              onClick={togglePause}
               aria-label={paused ? 'Play animations' : 'Pause animations'}
               title={paused ? 'Play animations' : 'Pause animations'}
               className="absolute right-0 top-4 sm:top-5 size-9 rounded-full bg-black/25 hover:bg-black/40 text-white backdrop-blur-md inline-flex items-center justify-center transition-colors border border-white/15"
@@ -266,7 +288,7 @@ export const DualHero: React.FC<DualHeroProps> = ({ locale, light, dark, automat
                       <button
                         key={st}
                         type="button"
-                        onClick={() => setActiveStateIdx(idx)}
+                        onClick={() => selectState(idx, st)}
                         className={`w-full text-left px-3 py-2 rounded-[11px] text-[12.5px] flex items-center justify-between gap-2 transition-colors ${
                           selected
                             ? 'bg-white/15 text-white font-medium'

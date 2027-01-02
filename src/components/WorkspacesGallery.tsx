@@ -41,6 +41,19 @@ export const WorkspacesGallery: React.FC<WorkspacesGalleryProps> = ({ t }) => {
   }, [filter, query, t.workspaces]);
 
   useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const tid = window.setTimeout(() => {
+      trackEvent('features_search_used', {
+        filter,
+        result_count: filtered.length,
+        query_length: trimmed.length,
+      });
+    }, 900);
+    return () => window.clearTimeout(tid);
+  }, [query, filter, filtered.length]);
+
+  useEffect(() => {
     if (lightboxIdx === null) return;
     dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {

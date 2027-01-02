@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, Monitor, Moon, Sun } from 'lucide-react';
 import { SITE_BRAND } from '../lib/constants';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackInstallIntent } from '../lib/analytics';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -104,6 +104,7 @@ export const FooterBrewCopy: React.FC<{ copiedLabel: string }> = ({ copiedLabel 
       await navigator.clipboard.writeText(SITE_BRAND.brewInstallCmd);
       setCopied(true);
       trackEvent('brew_command_copied', { surface: 'footer' });
+      trackInstallIntent('homebrew', 'footer_brew');
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore

@@ -77,13 +77,19 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
 
   const homePath = getLocalizedPath(locale, '');
 
-  const navItems: Array<{ href: string; label: string; active: boolean }> = [
-    { href: route === '' ? '#suite' : `${homePath}#suite`, label: t.howItWorks, active: false },
-    { href: getLocalizedPath(locale, 'features'), label: t.features, active: route === 'features' },
-    { href: getLocalizedPath(locale, 'download'), label: t.download, active: route === 'download' },
-    { href: getLocalizedPath(locale, 'privacy'), label: t.privacy, active: route === 'privacy' },
-    { href: getLocalizedPath(locale, 'support'), label: t.support, active: route === 'support' },
+  const navItems: Array<{ id: string; href: string; label: string; active: boolean }> = [
+    { id: 'how_it_works', href: route === '' ? '#suite' : `${homePath}#suite`, label: t.howItWorks, active: false },
+    { id: 'features', href: getLocalizedPath(locale, 'features'), label: t.features, active: route === 'features' },
+    { id: 'download', href: getLocalizedPath(locale, 'download'), label: t.download, active: route === 'download' },
+    { id: 'privacy', href: getLocalizedPath(locale, 'privacy'), label: t.privacy, active: route === 'privacy' },
+    { id: 'support', href: getLocalizedPath(locale, 'support'), label: t.support, active: route === 'support' },
   ];
+
+  const toggleMobileMenu = () => {
+    const next = !mobileOpen;
+    setMobileOpen(next);
+    trackEvent('mobile_menu_toggled', { opened: next, locale });
+  };
 
   return (
     <header className="sc-nav-wrap">
@@ -93,6 +99,8 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
         <a
           href={homePath}
           aria-label="SideClick"
+          data-track-nav="home"
+          data-track-surface="navbar_logo"
           className="flex items-center mr-auto shrink-0 rounded-full transition-transform hover:scale-[1.04] active:scale-[0.96]"
         >
           <img
@@ -110,6 +118,8 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
             <a
               key={item.href}
               href={item.href}
+              data-track-nav={item.id}
+              data-track-surface="navbar"
               className="sc-nav-link"
               data-active={item.active ? 'true' : undefined}
               aria-current={item.active ? 'page' : undefined}
@@ -147,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
           {/* Mobile Menu Trigger */}
           <button
             type="button"
-            onClick={() => setMobileOpen((o) => !o)}
+            onClick={toggleMobileMenu}
             className="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center text-ink hover:bg-surface-muted transition-colors"
             aria-label={mobileOpen ? t.closeMenu : t.openMenu}
             aria-expanded={mobileOpen}
@@ -169,6 +179,8 @@ export const Navbar: React.FC<NavbarProps> = ({ locale, route, t }) => {
               <a
                 key={item.href}
                 href={item.href}
+                data-track-nav={item.id}
+                data-track-surface="mobile_menu"
                 onClick={() => setMobileOpen(false)}
                 className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
                   item.active

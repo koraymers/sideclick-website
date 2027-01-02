@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, EyeOff, Flashlight, Pause, Play, Sun } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/types';
-import { trackEvent } from '../lib/analytics';
+import { trackDemoEngaged, trackEvent } from '../lib/analytics';
 import { PerAppProfileDemo } from './PerAppProfileDemo';
 
 interface InteractiveSuiteBentoProps {
@@ -71,20 +71,43 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
     },
   };
 
+  const handleSelectTextSample = (sample: TextSampleKey) => {
+    setSelectedSample(sample);
+    trackEvent('text_bar_sample_selected', { sample });
+    trackDemoEngaged('text_bar_notes', 'sample_selected', { sample });
+  };
+
   const handleCopyTextSample = async () => {
     try {
       await navigator.clipboard.writeText(sampleMeta[selectedSample].copyValue);
       setCopiedText(true);
       trackEvent('text_bar_demo_copied', { sample: selectedSample });
+      trackDemoEngaged('text_bar_notes', 'value_copied', { sample: selectedSample });
       setTimeout(() => setCopiedText(false), 1600);
     } catch {
       // ignore
     }
   };
 
+  const handleSlotChange = (slot: 'single' | 'double' | 'hold') => {
+    setClickSlot(slot);
+    trackEvent('suite_click_slot_changed', { slot, active_key: activeKey });
+    trackDemoEngaged('input_keycaps', 'slot_changed', { slot });
+  };
+
   const handleKeyPress = (k: string) => {
     setActiveKey(k);
     trackEvent('suite_keycap_pressed', { key: k, slot: clickSlot });
+    trackDemoEngaged('input_keycaps', 'keycap_pressed', { key: k, slot: clickSlot });
+  };
+
+  const handleSystemToggle = (tool: 'awake' | 'dock' | 'light') => {
+    const nextVal = !sysToggles[tool];
+    setSysToggles((s) => ({ ...s, [tool]: nextVal }));
+    const toolName =
+      tool === 'awake' ? 'keep_awake' : tool === 'dock' ? 'hide_dock' : 'flashlight';
+    trackEvent('system_tool_toggled', { tool: toolName, enabled: nextVal });
+    trackDemoEngaged('system_toggles', 'toggled', { tool: toolName, enabled: nextVal });
   };
 
   const layouts: Array<{ key: LayoutKey; label: string }> = [
@@ -128,7 +151,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                       <button
                         key={slot}
                         type="button"
-                        onClick={() => setClickSlot(slot)}
+                        onClick={() => handleSlotChange(slot)}
                         className={`px-2 py-0.5 rounded-[5px] font-medium transition-colors ${
                           clickSlot === slot ? 'bg-white text-[#111216]' : 'text-white/65 hover:text-white'
                         }`}
@@ -258,7 +281,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                   {t.pillars.text.sentenceParts.beforeColor}
                   <button
                     type="button"
-                    onClick={() => setSelectedSample('color')}
+                    onClick={() => handleSelectTextSample('color')}
                     className={`px-1.5 py-0.5 rounded-[5px] mono text-[11.5px] font-semibold transition-colors ${
                       selectedSample === 'color'
                         ? 'bg-[#6d4aff] text-white'
@@ -270,7 +293,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                   {t.pillars.text.sentenceParts.betweenColorAndCurrency}
                   <button
                     type="button"
-                    onClick={() => setSelectedSample('currency')}
+                    onClick={() => handleSelectTextSample('currency')}
                     className={`px-1.5 py-0.5 rounded-[5px] font-semibold transition-colors ${
                       selectedSample === 'currency'
                         ? 'bg-[#16a34a] text-white'
@@ -282,7 +305,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                   {t.pillars.text.sentenceParts.betweenCurrencyAndWords}
                   <button
                     type="button"
-                    onClick={() => setSelectedSample('words')}
+                    onClick={() => handleSelectTextSample('words')}
                     className={`px-1.5 py-0.5 rounded-[5px] font-semibold transition-colors ${
                       selectedSample === 'words'
                         ? 'bg-[#2563eb] text-white'
@@ -329,7 +352,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
               <div className="inline-flex flex-wrap gap-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setSysToggles((s) => ({ ...s, awake: !s.awake }))}
+                  onClick={() => handleSystemToggle('awake')}
                   className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
                     sysToggles.awake ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
                   }`}
@@ -339,7 +362,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSysToggles((s) => ({ ...s, dock: !s.dock }))}
+                  onClick={() => handleSystemToggle('dock')}
                   className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
                     sysToggles.dock ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
                   }`}
@@ -349,7 +372,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSysToggles((s) => ({ ...s, light: !s.light }))}
+                  onClick={() => handleSystemToggle('light')}
                   className={`h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
                     sysToggles.light ? 'bg-solid text-on-solid' : 'panel text-ink-secondary'
                   }`}
@@ -411,6 +434,7 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
                     onClick={() => {
                       setLayout(item.key);
                       trackEvent('window_layout_previewed', { layout: item.key });
+                      trackDemoEngaged('window_manager', 'layout_selected', { layout: item.key });
                     }}
                     className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors ${
                       active
@@ -429,7 +453,11 @@ export const InteractiveSuiteBento: React.FC<InteractiveSuiteBentoProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setWinPaused((p) => !p)}
+                onClick={() => {
+                  const next = !winPaused;
+                  setWinPaused(next);
+                  trackEvent('window_animation_toggled', { paused: next });
+                }}
                 aria-label={winPaused ? 'Play window layout cycle' : 'Pause window layout cycle'}
                 title={winPaused ? 'Play' : 'Pause'}
                 className="size-8 rounded-full bg-black/25 hover:bg-black/40 text-white backdrop-blur-md inline-flex items-center justify-center transition-colors border border-white/15"

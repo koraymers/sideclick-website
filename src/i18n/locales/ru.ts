@@ -5,9 +5,9 @@ export const ru: SiteTranslations = {
   ...en,
   meta: {
     home: {
-      title: 'SideClick — Универсальный нативный пакет продуктивности для macOS',
+      title: 'SideClick — Бесплатная утилита и инструмент для Mac',
       description:
-        'Замените десять отдельных утилит Mac одним легким Swift 6 приложением: переназначение мыши, плавная прокрутка 120 Гц, App Wheel, менеджер окон, Cmd+Tab, предпросмотр Dock, Text Bar и системные инструменты. Бесплатно и MIT.',
+        'Бесплатная open-source утилита для Apple Silicon: кнопки мыши, плавная прокрутка 120 Гц, менеджер окон, Cmd+Tab, превью Dock и Text Bar. 100% локально.',
     },
     features: {
       title: '11 рабочих пространств и сравнение — SideClick для macOS',

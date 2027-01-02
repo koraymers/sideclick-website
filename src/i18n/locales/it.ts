@@ -5,9 +5,9 @@ export const it: SiteTranslations = {
   ...en,
   meta: {
     home: {
-      title: 'SideClick — Suite nativa tutto-in-uno di produttività per macOS',
+      title: 'SideClick — Utility Mac Gratuita e Strumento macOS',
       description:
-        'Sostituisci dieci utility Mac con una sola app Swift 6 locale al 100%: rimappatura mouse, scroll fluido 120 Hz, App Wheel, Window Manager, Cmd+Tab, anteprime Dock, Text Bar e strumenti di sistema. Gratuita e MIT.',
+        'App Mac gratuita e open-source per Apple Silicon: rimappatura mouse, scroll 120 Hz, Window Manager, Cmd+Tab, anteprime Dock e Text Bar. 100% locale.',
     },
     features: {
       title: '11 aree di lavoro e confronto — SideClick per macOS',
